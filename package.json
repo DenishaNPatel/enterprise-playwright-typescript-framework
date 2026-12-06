@@ -10,11 +10,15 @@
     "test:debug": "playwright test --debug",
     "test:chromium": "playwright test --project=chromium",
     "test:report": "playwright show-report",
-    "typecheck": "tsc --noEmit",
     "test:login": "playwright test tests/ui/auth",
     "test:products": "playwright test tests/ui/products",
     "test:cart": "playwright test tests/ui/checkout",
-    "test:ui:headed": "playwright test --headed"
+    "test:ui:headed": "playwright test --headed",
+    "test:data-driven": "playwright test tests/ui/auth/login-data-driven.spec.ts",
+    "test:api": "playwright test tests/api",
+    "test:ui:all": "playwright test tests/ui",
+    "test:all": "playwright test",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [],
   "author": "",
@@ -27,6 +31,8 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "dotenv": "^18.0.10"
+    "dotenv": "^18.0.10",
+    "winston": "^3.19.0",
+    "zod": "^4.6.7"
   }
 }

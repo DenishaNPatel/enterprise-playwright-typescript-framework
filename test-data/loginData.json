@@ -1,0 +1,27 @@
+
+[
+    {
+        "scenario": "Valid user login",
+        "username": "standard_user",
+        "password": "secret_sauce",
+        "expectedResult": "success"
+    },
+    {
+        "scenario": "Invalid username",
+        "username": "invalid_user",
+        "password": "secret_sauce",
+        "expectedResult": "failure"
+    },
+    {
+        "scenario": "Invalid password",
+        "username": "standard_user",
+        "password": "wrong_password",
+        "expectedResult": "failure"
+    },
+    {
+        "scenario": "Invalid username and password",
+        "username": "invalid_user",
+        "password": "wrong_password",
+        "expectedResult": "failure"
+    }
+]

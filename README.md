@@ -297,6 +297,183 @@ test('should add a product to cart', async ({
 - Remove product from cart
 - Checkout navigation
 
+## Framework Utilities and Test Data Management
+
+Stage 3 introduces reusable framework utilities for configuration, test data, logging, synchronization, screenshots and API operations.
+
+### Configuration Management
+
+File: `src/config/ConfigManager.ts`
+
+The ConfigManager provides centralized, typed environment configuration.
+
+Supported environments:
+
+- QA
+- Staging
+- Production
+
+Configuration is validated using Zod.
+
+Example environment variables:
+
+```env
+ENV=qa
+BASE_URL=https://www.saucedemo.com
+API_BASE_URL=https://jsonplaceholder.typicode.com
+TEST_USERNAME=standard_user
+TEST_PASSWORD=secret_sauce
+LOG_LEVEL=info
+```
+
+Environment-specific URLs can be configured using `QA_BASE_URL`, `STAGING_BASE_URL` and `PRODUCTION_BASE_URL`.
+
+### Test Data Management
+
+Files:
+
+- `src/utils/TestDataManager.ts`
+- `src/utils/testDataSchemas.ts`
+- `test-data/loginData.json`
+
+Test data is maintained separately from test implementation.
+
+The TestDataManager loads JSON files and validates their structure using Zod schemas.
+
+Benefits:
+
+- Reusable test data
+- Runtime validation
+- Type-safe test scenarios
+- Easier maintenance
+- Data-driven execution
+
+### Logging
+
+File: `src/utils/Logger.ts`
+
+The framework uses Winston for structured logging.
+
+Supported levels:
+
+- Error
+- Warn
+- Info
+- Debug
+
+Logs are written to the console and `logs/automation.log`.
+
+Sensitive metadata fields are redacted. Credentials and tokens must never be intentionally logged.
+
+### Wait Utilities
+
+File: `src/utils/WaitUtils.ts`
+
+Provides reusable condition-based synchronization:
+
+- Wait for visibility
+- Wait for hidden state
+- Wait for DOM attachment
+- Wait for enabled state
+- Wait for URL changes
+- Wait for page load states
+
+Playwright's auto-waiting and web-first assertions remain the preferred synchronization mechanism. Fixed sleeps should be avoided.
+
+### Screenshot Utilities
+
+File: `src/utils/ScreenshotUtils.ts`
+
+Provides:
+
+- Named screenshot capture
+- Full-page screenshot support
+- Test-specific artifact storage
+- Screenshot attachments in Playwright reports
+
+The utility uses Playwright's `TestInfo` to keep screenshots isolated by test.
+
+### API Utilities
+
+File: `src/utils/ApiUtils.ts`
+
+The framework uses Playwright's `APIRequestContext` for reusable API operations.
+
+Supported HTTP methods:
+
+- GET
+- POST
+- PUT
+- PATCH
+- DELETE
+
+API utilities handle request execution. Expected status codes and business assertions remain in the test layer.
+
+### Custom Fixture Extensions
+
+File: `src/fixtures/testFixtures.ts`
+
+The custom fixture layer now provides:
+
+- LoginPage
+- ProductsPage
+- CartPage
+- ApiUtils
+
+These are test-scoped fixtures that reuse Playwright's managed `page` and `request` dependencies.
+
+### Data-Driven Testing
+
+The framework supports generating independent tests from validated JSON scenarios.
+
+Current login scenarios:
+
+- Valid credentials
+- Invalid username
+- Invalid password
+- Invalid username and password
+
+Each scenario is reported and executed independently.
+
+### API Test Coverage
+
+The initial API suite demonstrates:
+
+- GET post by ID
+- POST create post
+- GET unknown post
+- HTTP status validation
+- Response body validation
+
+JSONPlaceholder is used as a public practice API. Its simulated POST responses should not be treated as persistent database records.
+
+### Current Framework Capabilities
+
+- [x] Page Object Model
+- [x] Custom Playwright fixtures
+- [x] Centralized configuration
+- [x] Zod configuration validation
+- [x] JSON test-data management
+- [x] Data-driven login tests
+- [x] Structured logging
+- [x] Reusable wait utilities
+- [x] Screenshot capture and report attachments
+- [x] Reusable API request utility
+- [x] UI and API test examples
+
+### Engineering Principles
+
+- Single responsibility
+- Separation of concerns
+- Dependency injection
+- Type safety
+- Test isolation
+- Runtime data validation
+- Reusable abstractions
+- Secure configuration management
+- Diagnostic logging
+- Reliable test synchronization
+
 ## Author
 
 Developed as a Senior SDET portfolio project to demonstrate practical expertise in Playwright, TypeScript, test automation architecture, API testing and quality engineering.

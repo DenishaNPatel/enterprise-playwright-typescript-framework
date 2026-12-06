@@ -1,6 +1,6 @@
 
 import { defineConfig, devices } from '@playwright/test';
-import { environmentConfig } from './src/config/environment';
+import { configManager } from './src/config/ConfigManager';
 
 export default defineConfig({
 
@@ -46,8 +46,8 @@ export default defineConfig({
     use: {
 
         // Application URL
-        baseURL: environmentConfig.baseUrl,
-
+        baseURL: configManager.get('baseUrl'),
+        
         // Browser settings
         headless: true,
 

@@ -5,40 +5,39 @@ import { LoginPage } from '../pages/LoginPage';
 import { ProductsPage } from '../pages/ProductsPage';
 import { CartPage } from '../pages/CartPage';
 
-/**
- * Define the custom fixtures available to our tests.
- */
+import { ApiUtils } from '../utils/ApiUtils';
+import { configManager } from '../config/ConfigManager';
+
 type FrameworkFixtures = {
     loginPage: LoginPage;
     productsPage: ProductsPage;
     cartPage: CartPage;
+    apiUtils: ApiUtils;
 };
 
-/**
- * Extend Playwright's built-in test with custom page objects.
- */
 export const test = base.extend<FrameworkFixtures>({
 
     loginPage: async ({ page }, use) => {
-
-        const loginPage = new LoginPage(page);
-
-        await use(loginPage);
+        await use(new LoginPage(page));
     },
 
     productsPage: async ({ page }, use) => {
-
-        const productsPage = new ProductsPage(page);
-
-        await use(productsPage);
+        await use(new ProductsPage(page));
     },
 
     cartPage: async ({ page }, use) => {
+        await use(new CartPage(page));
+    },
 
-        const cartPage = new CartPage(page);
+    apiUtils: async ({ request }, use) => {
 
-        await use(cartPage);
-    }
+        const apiUtils = new ApiUtils(
+            request,
+            configManager.get('apiBaseUrl')
+        );
+
+        await use(apiUtils);
+    },
 
 });
 
