@@ -1,0 +1,55 @@
+
+name: Scheduled Playwright Regression
+
+on:
+  schedule:
+    # 01:30 UTC, Monday to Friday
+    - cron: '30 1 * * 1-5'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    name: Scheduled Chromium Regression
+    runs-on: ubuntu-latest
+
+    env:
+      ENV: qa
+      QA_BASE_URL: ${{ vars.QA_BASE_URL }}
+      API_BASE_URL: ${{ vars.API_BASE_URL }}
+      TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
+      TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+      CI: 'true'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run complete regression suite
+        run: npm run test:all -- --project=chromium
+
+      - name: Upload regression report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scheduled-regression-report
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14

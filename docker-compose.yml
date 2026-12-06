@@ -1,0 +1,24 @@
+
+services:
+  playwright-tests:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+
+    environment:
+      ENV: ${ENV:-qa}
+      BASE_URL: ${BASE_URL:-https://www.saucedemo.com}
+      QA_BASE_URL: ${QA_BASE_URL:-https://www.saucedemo.com}
+      API_BASE_URL: ${API_BASE_URL:-https://jsonplaceholder.typicode.com}
+      TEST_USERNAME: ${TEST_USERNAME}
+      TEST_PASSWORD: ${TEST_PASSWORD}
+      API_TOKEN: ${API_TOKEN:-}
+      CI: 'true'
+
+    volumes:
+      - ./test-results:/app/test-results
+      - ./playwright-report:/app/playwright-report
+      - ./logs:/app/logs
+
+    init: true
+    ipc: host

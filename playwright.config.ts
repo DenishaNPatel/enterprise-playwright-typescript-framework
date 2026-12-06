@@ -2,87 +2,70 @@
 import { defineConfig, devices } from '@playwright/test';
 import { configManager } from './src/config/ConfigManager';
 
+const isCI = process.env.CI === 'true';
+
 export default defineConfig({
+  testDir: './tests',
 
-    // Test directory
-    testDir: './tests',
+  // Allow independent tests to run concurrently.
+  fullyParallel: true,
 
-    // Test file naming convention
-    testMatch: '**/*.spec.ts',
+  // Prevent accidentally committed test.only() from passing in CI.
+  forbidOnly: isCI,
 
-    // Allow independent tests to run in parallel
-    fullyParallel: true,
+  // Retry failed tests in CI to help identify intermittent failures.
+  retries: isCI ? 2 : 0,
 
-    // Prevent accidental test.only in CI
-    forbidOnly: !!process.env.CI,
+  // Limit CI workers to avoid overloading shared runners.
+  workers: isCI ? 2 : undefined,
 
-    // Retry failed tests only in CI
-    retries: process.env.CI ? 1 : 0,
+  timeout: 30_000,
+  expect: {
+    timeout: 10_000
+  },
 
-    // Worker configuration
-    workers: process.env.CI ? 2 : undefined,
+  reporter: [
+    ['list'],
+    ['html', {
+      outputFolder: 'playwright-report',
+      open: 'never'
+    }],
+    ['junit', {
+      outputFile: 'test-results/junit-results.xml'
+    }],
+    ...(isCI ? [['github'] as const] : [])
+  ],
 
-    // Default test timeout
-    timeout: 30 * 1000,
+  outputDir: 'test-results',
 
-    // Assertion timeout
-    expect: {
-        timeout: 5000
+  use: {
+    baseURL: configManager.get('baseUrl'),
+    actionTimeout: 10_000,
+    navigationTimeout: 20_000,
+
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+    trace: 'retain-on-failure'
+  },
+
+  projects: [
+    {
+      name: 'chromium',
+      use: {
+        ...devices['Desktop Chrome']
+      }
     },
-
-    // Test artifacts
-    outputDir: 'test-results/',
-
-    // Reporting
-    reporter: [
-        [process.env.CI ? 'dot' : 'list'],
-        ['html', {
-            outputFolder: 'playwright-report',
-            open: 'never'
-        }]
-    ],
-
-    // Shared test settings
-    use: {
-
-        // Application URL
-        baseURL: configManager.get('baseUrl'),
-        
-        // Browser settings
-        headless: true,
-
-        // Viewport
-        viewport: {
-            width: 1366,
-            height: 768
-        },
-
-        // Capture screenshot on failure
-        screenshot: 'only-on-failure',
-
-        // Record video only when test fails
-        video: 'retain-on-failure',
-
-        // Capture trace on first retry
-        trace: 'on-first-retry',
-
-        // Action timeout
-        actionTimeout: 10000,
-
-        // Navigation timeout
-        navigationTimeout: 30000
+    {
+      name: 'firefox',
+      use: {
+        ...devices['Desktop Firefox']
+      }
     },
-
-    // Browser projects
-    projects: [
-        {
-            name: 'chromium',
-            use: {
-                ...devices['Desktop Chrome']
-            }
-        }
-
-        // Firefox and WebKit can be added
-        // after the initial framework is validated.
-    ]
+    {
+      name: 'webkit',
+      use: {
+        ...devices['Desktop Safari']
+      }
+    }
+  ]
 });

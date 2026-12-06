@@ -560,6 +560,120 @@ The API-to-UI test demonstrates orchestration between two demo applications. For
 - Validate both request payloads and response contracts.
 - Keep API and UI test responsibilities separate, while allowing integration tests to coordinate both layers.
 
+## Stage 5 — CI/CD, Cross-Browser Execution and Docker
+
+Stage 5 makes the Enterprise Playwright TypeScript Automation Framework suitable for continuous integration and containerized execution.
+
+### CI/CD architecture
+
+The framework uses GitHub Actions to automate:
+
+- TypeScript compilation and type checking
+- API automation tests
+- Chromium, Firefox, and WebKit UI tests
+- API-to-UI integration tests
+- Scheduled regression execution
+- Test report and failure artifact uploads
+
+### GitHub Actions workflows
+
+| Workflow | Purpose |
+|---|---|
+| `playwright-tests.yml` | Runs on pushes, pull requests, and manual triggers |
+| `scheduled-regression.yml` | Runs scheduled weekday regression tests |
+
+The main pipeline separates API, UI, and integration tests into independent jobs. UI tests use a browser matrix to execute across Chromium, Firefox, and WebKit.
+
+### Cross-browser execution
+
+Run tests against individual browsers:
+
+```bash
+npm run test:chromium
+npm run test:firefox
+npm run test:webkit
+```
+
+CI execution uses two workers and two retries. Local execution retains the Playwright default worker configuration.
+
+### Reports and artifacts
+
+The framework generates:
+
+- Playwright HTML report
+- JUnit XML report
+- Screenshots on failure
+- Videos retained on failure
+- Playwright traces retained on failure
+
+GitHub Actions uploads the results as workflow artifacts so that failures can be investigated after execution.
+
+### Docker support
+
+The framework includes:
+
+- `docker/Dockerfile`
+- `.dockerignore`
+- `docker-compose.yml`
+
+Build the image:
+
+```bash
+docker compose build
+```
+
+Run all tests:
+
+```bash
+docker compose run --rm playwright-tests
+```
+
+Run API tests:
+
+```bash
+docker compose run --rm playwright-tests npm run test:api
+```
+
+Run UI tests:
+
+```bash
+docker compose run --rm playwright-tests npm run test:ui:all
+```
+
+### Environment management
+
+The framework supports:
+
+- QA
+- Staging
+- Production
+
+Environment-specific URLs and credentials are supplied through environment variables and GitHub Actions secrets.
+
+Production test execution should be restricted to approved, non-destructive smoke tests. Destructive workflows should use isolated QA or staging environments.
+
+### CI/CD engineering practices
+
+- Use `npm ci` for reproducible dependency installation.
+- Use GitHub Secrets for sensitive credentials.
+- Run TypeScript checks before test execution.
+- Separate API, UI, and integration jobs.
+- Use browser matrix execution for cross-browser coverage.
+- Upload reports even when tests fail.
+- Retain traces, screenshots, and videos for debugging.
+- Use Docker to standardize the runtime environment.
+- Use scheduled regression tests to identify issues outside normal development cycles.
+
+### GitHub Actions status badge
+
+Add this badge near the top of the README after committing the workflow:
+
+```markdown
+![Playwright Tests](https://github.com/YOUR_USERNAME/YOUR_REPOSITORY/actions/workflows/playwright-tests.yml/badge.svg)
+```
+
+Replace `YOUR_USERNAME` and `YOUR_REPOSITORY` with your GitHub account and repository details.
+
 ## Author
 
 Developed as a Senior SDET portfolio project to demonstrate practical expertise in Playwright, TypeScript, test automation architecture, API testing and quality engineering.
