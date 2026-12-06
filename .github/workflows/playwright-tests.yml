@@ -53,7 +53,10 @@ jobs:
 
     env:
       ENV: ${{ inputs.environment || 'qa' }}
+      QA_BASE_URL: ${{ vars.QA_BASE_URL }}
       API_BASE_URL: ${{ vars.API_BASE_URL }}
+      TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
+      TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
       API_TOKEN: ${{ secrets.API_TOKEN }}
       CI: 'true'
 
@@ -100,8 +103,6 @@ jobs:
     env:
       ENV: ${{ inputs.environment || 'qa' }}
       QA_BASE_URL: ${{ vars.QA_BASE_URL }}
-      STAGING_BASE_URL: ${{ vars.STAGING_BASE_URL }}
-      PRODUCTION_BASE_URL: ${{ vars.PRODUCTION_BASE_URL }}
       TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
       TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
       CI: 'true'
