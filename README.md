@@ -474,6 +474,92 @@ JSONPlaceholder is used as a public practice API. Its simulated POST responses s
 - Diagnostic logging
 - Reliable test synchronization
 
+## Stage 4 — Advanced API Automation
+
+Stage 4 extends the Enterprise Playwright TypeScript Automation Framework with a reusable API automation architecture.
+
+### Architecture
+
+The API automation layer follows a layered design:
+
+| Layer | Responsibility |
+|---|---|
+| API Client | Executes HTTP requests and manages common headers, URLs, and authentication |
+| Authentication | Retrieves, caches, and refreshes bearer tokens through a configurable provider |
+| Endpoint classes | Expose reusable methods for Posts, Users, and Comments |
+| Request specifications | Standardize HTTP methods, payloads, headers, query parameters, and timeouts |
+| Type models | Define request and response contracts |
+| Zod | Validates outgoing request data at runtime |
+| AJV | Validates API responses against JSON Schema |
+| Playwright fixtures | Create test-scoped API clients and endpoint objects |
+| API tests | Validate CRUD, chaining, negative, boundary, and schema scenarios |
+| Integration tests | Coordinate API preconditions and UI workflows |
+
+### API endpoints
+
+The demo uses JSONPlaceholder:
+
+- `GET /posts`
+- `GET /posts/{id}`
+- `GET /posts?userId={userId}`
+- `POST /posts`
+- `PUT /posts/{id}`
+- `PATCH /posts/{id}`
+- `DELETE /posts/{id}`
+- `GET /users/{id}`
+- `GET /comments?postId={postId}`
+
+### Authentication
+
+The framework supports environment-provided bearer tokens and a pluggable token provider.
+
+Tokens are cached until they approach expiry. A shared in-progress refresh promise prevents parallel requests from unnecessarily requesting separate tokens.
+
+For production projects, connect `FunctionTokenProvider` to the application's actual OAuth or authentication endpoint. Store credentials in environment variables or CI/CD secrets.
+
+### Validation strategy
+
+- TypeScript interfaces define request and response structures.
+- Zod validates request payloads before sending them.
+- AJV validates response objects against JSON Schema.
+- API tests assert HTTP status codes and business data separately.
+
+### Test coverage
+
+| Test file | Coverage |
+|---|---|
+| `posts.crud.spec.ts` | Create, retrieve, update, patch, and delete |
+| `posts.chaining.spec.ts` | User → Posts → Comments request chaining |
+| `posts.negative.spec.ts` | Missing resources and invalid request payloads |
+| `posts.boundary.spec.ts` | First, last, zero, and out-of-range IDs |
+| `schema-validation.spec.ts` | Valid and invalid response contracts |
+| `api-to-ui.spec.ts` | API precondition followed by UI login workflow |
+
+### Run Stage 4 tests
+
+```bash
+npm run typecheck
+npm run test:api
+npm run test:integration
+npm run test:stage4
+```
+
+### Important demo limitation
+
+JSONPlaceholder is a simulated REST API. POST, PUT, PATCH, and DELETE return representative responses but do not persist changes. The CRUD tests therefore validate the returned responses rather than assuming that subsequent GET requests will reflect those changes.
+
+The API-to-UI test demonstrates orchestration between two demo applications. For a real end-to-end integration test, connect both layers to the same application backend.
+
+### Engineering principles
+
+- Keep HTTP communication in the API client.
+- Keep endpoint-specific behavior in endpoint classes.
+- Keep assertions in test files.
+- Avoid hard-coded tokens and credentials.
+- Use test-scoped fixtures to support parallel execution.
+- Validate both request payloads and response contracts.
+- Keep API and UI test responsibilities separate, while allowing integration tests to coordinate both layers.
+
 ## Author
 
 Developed as a Senior SDET portfolio project to demonstrate practical expertise in Playwright, TypeScript, test automation architecture, API testing and quality engineering.

@@ -1,4 +1,3 @@
-
 import { test as base, expect } from '@playwright/test';
 
 import { LoginPage } from '../pages/LoginPage';
@@ -8,37 +7,73 @@ import { CartPage } from '../pages/CartPage';
 import { ApiUtils } from '../utils/ApiUtils';
 import { configManager } from '../config/ConfigManager';
 
-type FrameworkFixtures = {
-    loginPage: LoginPage;
-    productsPage: ProductsPage;
-    cartPage: CartPage;
-    apiUtils: ApiUtils;
+import { ApiClient } from '../api/ApiClient';
+import { PostsApi } from '../api/endpoints/PostsApi';
+import { UsersApi } from '../api/endpoints/UsersApi';
+import { CommentsApi } from '../api/endpoints/CommentsApi';
+
+import { TokenManager } from '../api/auth/TokenManager';
+import { EnvironmentTokenProvider } from '../api/auth/TokenProvider';
+
+type TestFixtures = {
+  loginPage: LoginPage;
+  productsPage: ProductsPage;
+  cartPage: CartPage;
+  apiUtils: ApiUtils;
+
+  apiClient: ApiClient;
+  postsApi: PostsApi;
+  usersApi: UsersApi;
+  commentsApi: CommentsApi;
 };
 
-export const test = base.extend<FrameworkFixtures>({
+export const test = base.extend<TestFixtures>({
+  loginPage: async ({ page }, use) => {
+    await use(new LoginPage(page));
+  },
 
-    loginPage: async ({ page }, use) => {
-        await use(new LoginPage(page));
-    },
+  productsPage: async ({ page }, use) => {
+    await use(new ProductsPage(page));
+  },
 
-    productsPage: async ({ page }, use) => {
-        await use(new ProductsPage(page));
-    },
+  cartPage: async ({ page }, use) => {
+    await use(new CartPage(page));
+  },
 
-    cartPage: async ({ page }, use) => {
-        await use(new CartPage(page));
-    },
+  apiUtils: async ({ request }, use) => {
+    const apiUtils = new ApiUtils(
+      request,
+      configManager.get('apiBaseUrl')
+    );
 
-    apiUtils: async ({ request }, use) => {
+    await use(apiUtils);
+  },
 
-        const apiUtils = new ApiUtils(
-            request,
-            configManager.get('apiBaseUrl')
-        );
+  apiClient: async ({ request }, use) => {
+    const tokenManager = new TokenManager(
+      new EnvironmentTokenProvider()
+    );
 
-        await use(apiUtils);
-    },
+    const client = new ApiClient(
+      request,
+      configManager.get('apiBaseUrl'),
+      tokenManager
+    );
 
+    await use(client);
+  },
+
+  postsApi: async ({ apiClient }, use) => {
+    await use(new PostsApi(apiClient));
+  },
+
+  usersApi: async ({ apiClient }, use) => {
+    await use(new UsersApi(apiClient));
+  },
+
+  commentsApi: async ({ apiClient }, use) => {
+    await use(new CommentsApi(apiClient));
+  }
 });
 
 export { expect };
