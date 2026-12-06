@@ -10,7 +10,11 @@
     "test:debug": "playwright test --debug",
     "test:chromium": "playwright test --project=chromium",
     "test:report": "playwright show-report",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:login": "playwright test tests/ui/auth",
+    "test:products": "playwright test tests/ui/products",
+    "test:cart": "playwright test tests/ui/checkout",
+    "test:ui:headed": "playwright test --headed"
   },
   "keywords": [],
   "author": "",

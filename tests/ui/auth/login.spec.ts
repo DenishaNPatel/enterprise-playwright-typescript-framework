@@ -1,53 +1,54 @@
 
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../../../src/fixtures/testFixtures';
 
 test.describe('Login functionality', () => {
 
-    test('should display the login page', async ({ page }) => {
+    test('should display the login page', async ({ loginPage }) => {
 
-        // Navigate to application
-        await page.goto('/');
+        await loginPage.goto();
 
-        // Validate page title
-        await expect(page).toHaveTitle('Swag Labs');
+        await expect(loginPage.usernameInput).toBeVisible();
 
-        // Validate username field
-        await expect(
-            page.locator('[data-test="username"]')
-        ).toBeVisible();
+        await expect(loginPage.passwordInput).toBeVisible();
 
-        // Validate password field
-        await expect(
-            page.locator('[data-test="password"]')
-        ).toBeVisible();
-
-        // Validate login button
-        await expect(
-            page.locator('[data-test="login-button"]')
-        ).toBeVisible();
-
+        await expect(loginPage.loginButton).toBeVisible();
     });
 
-    test('should login successfully with valid credentials', async ({ page }) => {
+    test('should login successfully with valid credentials', async ({
+        loginPage,
+        productsPage
+    }) => {
 
-        await page.goto('/');
+        await loginPage.goto();
 
-        await page.locator('[data-test="username"]')
-            .fill('standard_user');
+        await loginPage.login(
+            'standard_user',
+            'secret_sauce'
+        );
 
-        await page.locator('[data-test="password"]')
-            .fill('secret_sauce');
+        await expect(productsPage.pageTitle)
+            .toHaveText('Products');
 
-        await page.locator('[data-test="login-button"]')
-            .click();
+        await expect(productsPage.inventoryItems.first())
+            .toBeVisible();
+    });
 
-        // Validate successful login
-        await expect(page).toHaveURL(/inventory/);
+    test('should display an error for invalid credentials', async ({
+        loginPage
+    }) => {
 
-        await expect(
-            page.locator('.title')
-        ).toHaveText('Products');
+        await loginPage.goto();
 
+        await loginPage.login(
+            'invalid_user',
+            'invalid_password'
+        );
+
+        await expect(loginPage.errorMessage)
+            .toBeVisible();
+
+        await expect(loginPage.errorMessage)
+            .toContainText('Username and password do not match');
     });
 
 });
