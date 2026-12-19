@@ -4,6 +4,8 @@ import {
     APIResponse,
 } from '@playwright/test';
 
+import { EnvironmentGuard } from '../config/EnvironmentGuard';
+
 type ApiRequestOptions =
     NonNullable<Parameters<APIRequestContext['get']>[1]>;
 
@@ -45,6 +47,8 @@ export class ApiUtils {
         options: ApiWriteOptions = {}
     ): Promise<APIResponse> {
 
+        EnvironmentGuard.validateWriteOperation();
+
         return this.request.post(
             this.resolveUrl(endpoint),
             options
@@ -55,6 +59,8 @@ export class ApiUtils {
         endpoint: string,
         options: ApiWriteOptions = {}
     ): Promise<APIResponse> {
+
+        EnvironmentGuard.validateWriteOperation();
 
         return this.request.put(
             this.resolveUrl(endpoint),
@@ -67,6 +73,8 @@ export class ApiUtils {
         options: ApiWriteOptions = {}
     ): Promise<APIResponse> {
 
+        EnvironmentGuard.validateWriteOperation();
+
         return this.request.patch(
             this.resolveUrl(endpoint),
             options
@@ -77,6 +85,8 @@ export class ApiUtils {
         endpoint: string,
         options: ApiRequestOptions = {}
     ): Promise<APIResponse> {
+
+        EnvironmentGuard.validateWriteOperation();
 
         return this.request.delete(
             this.resolveUrl(endpoint),

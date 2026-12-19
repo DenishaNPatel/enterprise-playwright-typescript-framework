@@ -1,4 +1,3 @@
-
 import 'dotenv/config';
 
 import { z } from 'zod';
@@ -7,14 +6,22 @@ const rawConfigSchema = z.object({
     ENV: z.enum(['qa', 'staging', 'production']).default('qa'),
 
     BASE_URL: z.string().url().optional(),
+
     QA_BASE_URL: z.string().url().optional(),
     STAGING_BASE_URL: z.string().url().optional(),
     PRODUCTION_BASE_URL: z.string().url().optional(),
 
     API_BASE_URL: z.string().url().optional(),
+    QA_API_BASE_URL: z.string().url().optional(),
+    STAGING_API_BASE_URL: z.string().url().optional(),
+    PRODUCTION_API_BASE_URL: z.string().url().optional(),
 
     TEST_USERNAME: z.string().min(1),
     TEST_PASSWORD: z.string().min(1),
+
+    ALLOW_PRODUCTION_TESTS: z
+        .enum(['true', 'false'])
+        .default('false'),
 
     CI: z.string().optional(),
 
@@ -29,6 +36,7 @@ export interface AppConfig {
     apiBaseUrl: string;
     username: string;
     password: string;
+    allowProductionTests: boolean;
     isCI: boolean;
     logLevel: 'error' | 'warn' | 'info' | 'debug';
 }
@@ -52,25 +60,50 @@ class ConfigManager {
         const raw = result.data;
 
         const environmentUrls = {
-            qa: raw.QA_BASE_URL,
+            qa: raw.QA_BASE_URL ?? raw.BASE_URL,
             staging: raw.STAGING_BASE_URL,
             production: raw.PRODUCTION_BASE_URL,
         };
 
-        const baseUrl = environmentUrls[raw.ENV] ?? raw.BASE_URL;
+        const baseUrl = environmentUrls[raw.ENV];
 
         if (!baseUrl) {
             throw new Error(
-                `No BASE_URL configured for environment "${raw.ENV}".`
+                `No base URL configured for environment "${raw.ENV}".`
             );
         }
+
+        const allowProductionTests =
+            raw.ALLOW_PRODUCTION_TESTS === 'true';
+
+        if (raw.ENV === 'production' && !allowProductionTests) {
+            throw new Error(
+                'Production execution is disabled. ' +
+                'Explicit authorization is required.'
+            );
+        }
+
+        const environmentApiUrls = {
+         qa: raw.QA_API_BASE_URL ?? raw.API_BASE_URL,
+          staging: raw.STAGING_API_BASE_URL,
+           production: raw.PRODUCTION_API_BASE_URL,
+        };
+
+    const apiBaseUrl = environmentApiUrls[raw.ENV];
+
+    if (!apiBaseUrl) {
+    throw new Error(
+        `No API base URL configured for environment "${raw.ENV}".`
+        );
+    }
 
         this.config = Object.freeze({
             environment: raw.ENV,
             baseUrl,
-            apiBaseUrl: raw.API_BASE_URL ?? baseUrl,
+            apiBaseUrl,
             username: raw.TEST_USERNAME,
             password: raw.TEST_PASSWORD,
+            allowProductionTests,
             isCI: raw.CI === 'true',
             logLevel: raw.LOG_LEVEL,
         });

@@ -1,6 +1,9 @@
 
 import { defineConfig, devices } from '@playwright/test';
 import { configManager } from './src/config/ConfigManager';
+import { EnvironmentGuard } from './src/config/EnvironmentGuard';
+
+EnvironmentGuard.validateExecution();
 
 const isCI = process.env.CI === 'true';
 
