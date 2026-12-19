@@ -33,7 +33,16 @@
     "test:historical": "playwright test tests/reporting/historical-analytics.spec.ts --project=chromium",
     "dashboard:historical": "tsx scripts/generate-historical-dashboard.ts",
     "test:historical:integration": "playwright test tests/reporting/historical-analytics-integration.spec.ts --project=chromium",
-    "dashboard:historical:serve": "node scripts/serve-historical-dashboard.js"
+    "dashboard:historical:serve": "node scripts/serve-historical-dashboard.js",
+    "test:qa": "cross-env ENV=qa playwright test",
+    "test:qa:ui": "cross-env ENV=qa playwright test tests/ui",
+    "test:qa:api": "cross-env ENV=qa playwright test tests/api",
+    "test:qa:integration": "cross-env ENV=qa playwright test tests/integration",
+    "test:staging": "cross-env ENV=staging playwright test",
+    "test:staging:ui": "cross-env ENV=staging playwright test tests/ui",
+    "test:staging:api": "cross-env ENV=staging playwright test tests/api",
+    "test:staging:integration": "cross-env ENV=staging playwright test tests/integration",
+    "test:production": "cross-env ENV=production ALLOW_PRODUCTION_TESTS=false playwright test"
   },
   "keywords": [],
   "author": "",
@@ -42,6 +51,7 @@
   "devDependencies": {
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
+    "cross-env": "^10.1.0",
     "prettier": "^3.10.2",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2"
