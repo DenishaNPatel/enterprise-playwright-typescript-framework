@@ -5,17 +5,18 @@ import { z } from 'zod';
 const rawConfigSchema = z.object({
     ENV: z.enum(['qa', 'staging', 'production']).default('qa'),
 
-    BASE_URL: z.string().url().optional(),
+    BASE_URL: z.string().url().optional().or(z.literal('')),
 
-    QA_BASE_URL: z.string().url().optional(),
-    STAGING_BASE_URL: z.string().url().optional(),
-    PRODUCTION_BASE_URL: z.string().url().optional(),
+    QA_BASE_URL: z.string().url().optional().or(z.literal('')),
+    STAGING_BASE_URL: z.string().url().optional().or(z.literal('')),
+    PRODUCTION_BASE_URL: z.string().url().optional().or(z.literal('')),
 
-    API_BASE_URL: z.string().url().optional(),
-    QA_API_BASE_URL: z.string().url().optional(),
-    STAGING_API_BASE_URL: z.string().url().optional(),
-    PRODUCTION_API_BASE_URL: z.string().url().optional(),
+    API_BASE_URL: z.string().url().optional().or(z.literal('')),
 
+    QA_API_BASE_URL: z.string().url().optional().or(z.literal('')),
+    STAGING_API_BASE_URL: z.string().url().optional().or(z.literal('')),
+    PRODUCTION_API_BASE_URL: z.string().url().optional().or(z.literal('')),
+    
     TEST_USERNAME: z.string().min(1),
     TEST_PASSWORD: z.string().min(1),
 
