@@ -4,8 +4,10 @@ name: Enterprise Playwright Automation
 on:
   push:
     branches: [main, develop]
+
   pull_request:
     branches: [main, develop]
+
   workflow_dispatch:
     inputs:
       environment:
@@ -26,6 +28,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+
+  # ==========================================
+  # JOB 1: TYPESCRIPT TYPE CHECK
+  # ==========================================
+
   typecheck:
     name: TypeScript Type Check
     runs-on: ubuntu-latest
@@ -46,21 +53,40 @@ jobs:
       - name: Run TypeScript checks
         run: npm run typecheck
 
+  # ==========================================
+  # JOB 2: API TESTS
+  # ==========================================
+
   api-tests:
     name: API Automation Tests
     runs-on: ubuntu-latest
     needs: typecheck
 
+    # Production is permitted only through manual execution on main.
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.environment != 'production' || github.ref == 'refs/heads/main' }}
+
     environment:
       name: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }}
 
     env:
-      ENV: ${{ inputs.environment || 'qa' }}
+      ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }}
+
       QA_BASE_URL: ${{ vars.QA_BASE_URL }}
+      STAGING_BASE_URL: ${{ vars.STAGING_BASE_URL }}
+      PRODUCTION_BASE_URL: ${{ vars.PRODUCTION_BASE_URL }}
+
+      QA_API_BASE_URL: ${{ vars.QA_API_BASE_URL }}
+      STAGING_API_BASE_URL: ${{ vars.STAGING_API_BASE_URL }}
+      PRODUCTION_API_BASE_URL: ${{ vars.PRODUCTION_API_BASE_URL }}
+
       API_BASE_URL: ${{ vars.API_BASE_URL }}
+
       TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
       TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
       API_TOKEN: ${{ secrets.API_TOKEN }}
+
+      ALLOW_PRODUCTION_TESTS: ${{ github.event_name == 'workflow_dispatch' && inputs.environment == 'production' && github.ref == 'refs/heads/main' && 'true' || 'false' }}
+
       CI: 'true'
 
     steps:
@@ -90,10 +116,16 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # ==========================================
+  # JOB 3: UI BROWSER MATRIX
+  # ==========================================
+
   ui-tests:
     name: UI Tests - ${{ matrix.browser }}
     runs-on: ubuntu-latest
     needs: typecheck
+
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.environment != 'production' || github.ref == 'refs/heads/main' }}
 
     environment:
       name: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }}
@@ -107,10 +139,17 @@ jobs:
           - webkit
 
     env:
-      ENV: ${{ inputs.environment || 'qa' }}
+      ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }}
+
       QA_BASE_URL: ${{ vars.QA_BASE_URL }}
+      STAGING_BASE_URL: ${{ vars.STAGING_BASE_URL }}
+      PRODUCTION_BASE_URL: ${{ vars.PRODUCTION_BASE_URL }}
+
       TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
       TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+
+      ALLOW_PRODUCTION_TESTS: ${{ github.event_name == 'workflow_dispatch' && inputs.environment == 'production' && github.ref == 'refs/heads/main' && 'true' || 'false' }}
+
       CI: 'true'
 
     steps:
@@ -143,20 +182,38 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # ==========================================
+  # JOB 4: API + UI INTEGRATION TESTS
+  # ==========================================
+
   integration-tests:
     name: API and UI Integration Tests
     runs-on: ubuntu-latest
     needs: [typecheck, api-tests]
 
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.environment != 'production' || github.ref == 'refs/heads/main' }}
+
     environment:
       name: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }}
-      
+
     env:
-      ENV: ${{ inputs.environment || 'qa' }}
+      ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }}
+
       QA_BASE_URL: ${{ vars.QA_BASE_URL }}
+      STAGING_BASE_URL: ${{ vars.STAGING_BASE_URL }}
+      PRODUCTION_BASE_URL: ${{ vars.PRODUCTION_BASE_URL }}
+
+      QA_API_BASE_URL: ${{ vars.QA_API_BASE_URL }}
+      STAGING_API_BASE_URL: ${{ vars.STAGING_API_BASE_URL }}
+      PRODUCTION_API_BASE_URL: ${{ vars.PRODUCTION_API_BASE_URL }}
+
+      API_BASE_URL: ${{ vars.API_BASE_URL }}
+
       TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
       TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
-      API_BASE_URL: ${{ vars.API_BASE_URL }}
+
+      ALLOW_PRODUCTION_TESTS: ${{ github.event_name == 'workflow_dispatch' && inputs.environment == 'production' && github.ref == 'refs/heads/main' && 'true' || 'false' }}
+
       CI: 'true'
 
     steps:
