@@ -1,0 +1,24 @@
+
+import { test, expect } from '@playwright/test';
+import path from 'node:path';
+
+test('should attach evidence for reporter validation', async ({}, testInfo) => {
+  const evidenceContent = JSON.stringify({
+    scenario: 'evidence-integration',
+    status: 'passed',
+    timestamp: new Date().toISOString()
+  }, null, 2);
+
+  const evidencePath = testInfo.outputPath('sample-evidence.json');
+
+  const fs = await import('node:fs/promises');
+
+  await fs.writeFile(evidencePath, evidenceContent, 'utf-8');
+
+  await testInfo.attach('sample-evidence.json', {
+    path: evidencePath,
+    contentType: 'application/json'
+  });
+
+  expect(evidenceContent).toContain('evidence-integration');
+});

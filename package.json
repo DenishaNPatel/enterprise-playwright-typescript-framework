@@ -24,7 +24,16 @@
     "test:api:chaining": "playwright test tests/api/posts.chaining.spec.ts",
     "test:integration": "playwright test tests/integration",
     "test:stage4": "playwright test tests/api tests/integration",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:reporting": "playwright test tests/reporting --project=chromium",
+    "test:analytics:validate": "playwright test tests/reporting/execution-metrics.spec.ts --project=chromium",
+    "test:reporter": "playwright test tests/reporting/reporter-validation.spec.ts --project=chromium",
+    "dashboard:generate": "tsx scripts/generate-dashboard.ts",
+    "dashboard:serve": "node scripts/serve-dashboard.js",
+    "test:historical": "playwright test tests/reporting/historical-analytics.spec.ts --project=chromium",
+    "dashboard:historical": "tsx scripts/generate-historical-dashboard.ts",
+    "test:historical:integration": "playwright test tests/reporting/historical-analytics-integration.spec.ts --project=chromium",
+    "dashboard:historical:serve": "node scripts/serve-historical-dashboard.js"
   },
   "keywords": [],
   "author": "",
@@ -34,10 +43,12 @@
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "prettier": "^3.10.2",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2"
   },
   "dependencies": {
     "ajv": "^8.20.0",
+    "chart.js": "^4.6.3",
     "dotenv": "^18.0.10",
     "winston": "^3.19.0",
     "zod": "^4.6.7"

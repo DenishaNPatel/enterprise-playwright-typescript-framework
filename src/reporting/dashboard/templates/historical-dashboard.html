@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Historical Test Analytics</title>
+
+  <link rel="stylesheet" href="./assets/dashboard.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+  <main class="dashboard-container">
+
+    <header class="dashboard-header">
+      <div>
+        <h1>Historical Test Analytics</h1>
+        <p>Execution trends across multiple test runs</p>
+      </div>
+      <span id="historical-generated-at"></span>
+    </header>
+
+    <section>
+      <h2>Historical KPIs</h2>
+      <div id="historical-kpi-container" class="kpi-grid"></div>
+    </section>
+
+    <section>
+      <h2>Execution Trends</h2>
+
+      <div class="charts-grid">
+
+        <article class="chart-card">
+          <h3>Pass Rate Trend</h3>
+          <canvas id="historical-pass-chart"></canvas>
+        </article>
+
+        <article class="chart-card">
+          <h3>Failure Rate Trend</h3>
+          <canvas id="historical-failure-chart"></canvas>
+        </article>
+
+        <article class="chart-card">
+          <h3>Flaky Test Trend</h3>
+          <canvas id="historical-flaky-chart"></canvas>
+        </article>
+
+        <article class="chart-card">
+          <h3>Execution Duration Trend</h3>
+          <canvas id="historical-duration-chart"></canvas>
+        </article>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script src="./assets/historical-dashboard.js"></script>
+</body>
+</html>

@@ -33,7 +33,8 @@ export default defineConfig({
     ['junit', {
       outputFile: 'test-results/junit-results.xml'
     }],
-    ...(isCI ? [['github'] as const] : [])
+    ...(isCI ? [['github'] as const] : []),
+    ['./src/reporting/reporters/CustomReporter.ts'],
   ],
 
   outputDir: 'test-results',

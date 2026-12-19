@@ -1,8 +1,10 @@
 # Enterprise Playwright TypeScript Automation Framework
 
+![Playwright Tests](https://github.com/DenishaNPatel/enterprise-playwright-typescript-framework/actions/workflows/playwright-tests.yml/badge.svg)
+
 A scalable, maintainable and reusable end-to-end test automation framework built using **Playwright, TypeScript and Node.js**.
 
-This project demonstrates enterprise-style automation framework design, UI testing, API automation, reusable components, test configuration, reporting and CI/CD integration.
+This project demonstrates enterprise-style automation architecture, UI and API testing, reusable fixtures, environment management, CI/CD integration, Docker execution, advanced reporting, failure analysis and historical test analytics.
 
 ## Project Objectives
 
@@ -12,49 +14,76 @@ This project demonstrates enterprise-style automation framework design, UI testi
 - Create reusable fixtures and utilities.
 - Support UI and API automation.
 - Implement environment-based test execution.
-- Support parallel execution and cross-browser testing.
-- Generate detailed execution reports.
+- Support parallel and cross-browser execution.
+- Implement API request and response schema validation.
 - Integrate automated tests with CI/CD pipelines.
 - Support containerized test execution using Docker.
+- Generate advanced execution reports.
+- Classify test failures automatically.
+- Maintain historical execution analytics.
+- Visualize automation metrics through interactive dashboards.
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | Playwright | Browser automation and testing |
-| TypeScript | Programming language |
+| TypeScript | Type-safe programming |
 | Node.js | JavaScript runtime |
 | npm | Package management |
 | dotenv | Environment configuration |
-| Prettier | Code formatting |
+| Zod | Runtime schema validation |
+| AJV | JSON Schema validation |
+| Winston | Structured logging |
 | Git | Version control |
 | GitHub Actions | CI/CD integration |
 | Docker | Containerized execution |
+| Prettier | Code formatting |
 
 ## Application Under Test
 
-[ SauceDemo ](https://www.saucedemo.com/)
+### UI Automation
 
-The framework uses SauceDemo as its initial application under test.
+[SauceDemo](https://www.saucedemo.com/)
 
-Planned test coverage includes:
+The framework uses SauceDemo for end-to-end UI automation.
+
+Test coverage includes:
 
 - Login and authentication
+- Valid and invalid credentials
 - Product listing and selection
-- Shopping cart
-- Checkout process
-- Order confirmation
+- Shopping cart operations
+- Product removal
+- Checkout navigation
 - Negative scenarios
+
+### API Automation
+
+[JSONPlaceholder](https://jsonplaceholder.typicode.com/)
+
+The framework uses JSONPlaceholder as a public REST API for demonstrating API automation, contract validation and request chaining.
+
+**Note:** JSONPlaceholder simulates write operations. POST, PUT, PATCH and DELETE requests do not permanently modify its underlying data.
 
 ## Framework Architecture
 
 ```text
-enterprise-playwright-framework/
+enterprise-playwright-typescript-framework/
 │
-├── tests/
-│   ├── ui/
-│   ├── api/
-│   └── regression/
+├── .github/
+│   └── workflows/
+│
+├── docker/
+│   └── Dockerfile
+│
+├── docs/
+│   └── images/
+│
+├── scripts/
+│   ├── generate-dashboard.ts
+│   ├── generate-historical-dashboard.ts
+│   └── serve-dashboard.js
 │
 ├── src/
 │   ├── pages/
@@ -62,33 +91,82 @@ enterprise-playwright-framework/
 │   ├── fixtures/
 │   ├── api/
 │   ├── config/
+│   ├── constants/
 │   ├── utils/
-│   └── constants/
+│   └── reporting/
+│       ├── analytics/
+│       ├── dashboard/
+│       │   ├── assets/
+│       │   └── templates/
+│       └── types/
+│
+├── tests/
+│   ├── ui/
+│   ├── api/
+│   ├── integration/
+│   ├── regression/
+│   └── reporting/
 │
 ├── test-data/
-├── .github/
-│   └── workflows/
+├── reports/
+│   └── history/
 │
 ├── playwright.config.ts
 ├── tsconfig.json
 ├── package.json
 ├── package-lock.json
+├── docker-compose.yml
 ├── .env.example
+├── .gitignore
 └── README.md
 ```
 
-### Architectural Components
+## Architectural Components
 
 | Component | Responsibility |
 |---|---|
-| Tests | Contains UI and API test scenarios |
-| Pages | Encapsulates page-specific interactions |
-| Components | Contains reusable UI components |
-| Fixtures | Manages test dependencies and lifecycle |
-| API | Contains API clients, endpoints and models |
-| Config | Manages environment configuration |
-| Utils | Contains reusable utilities |
-| Test Data | Maintains test data |
+| Tests | UI, API, integration and reporting test scenarios |
+| Pages | Page-specific UI interactions |
+| Components | Reusable UI components |
+| Fixtures | Dependency injection and test lifecycle |
+| API | API clients, endpoints, models and authentication |
+| Config | Environment configuration and validation |
+| Utils | Logging, synchronization and reusable utilities |
+| Reporting | Execution reporting and analytics |
+| Dashboard | Interactive execution and historical dashboards |
+| Test Data | Externalized and validated test data |
+| Scripts | Dashboard generation and local preview |
+
+## High-Level Framework Architecture
+
+```mermaid
+flowchart TD
+    A[Playwright Test Runner] --> B[Custom Fixtures]
+    B --> C[UI Automation]
+    B --> D[API Automation]
+    B --> E[Integration Tests]
+
+    C --> F[Page Objects]
+    D --> G[API Clients and Endpoints]
+    E --> F
+    E --> G
+
+    F --> H[Framework Utilities]
+    G --> H
+
+    H --> I[Custom Reporter]
+    I --> J[Execution Metrics]
+    I --> K[Failure Analyzer]
+    I --> L[Evidence Manager]
+    I --> M[Historical Analytics]
+
+    J --> N[Execution Dashboard]
+    K --> N
+    M --> O[Historical Dashboard]
+
+    N --> P[Reports and Artifacts]
+    O --> P
+```
 
 ## Prerequisites
 
@@ -98,7 +176,7 @@ Install the following before setting up the project:
 - npm
 - Git
 - Visual Studio Code
-- Google Chrome (optional for the default Playwright-managed Chromium setup)
+- Docker Desktop (optional)
 
 ## Installation and Setup
 
@@ -113,10 +191,16 @@ cd enterprise-playwright-typescript-framework
 ### 2. Install Dependencies
 
 ```bash
-npm install
+npm ci
 ```
 
-### 3. Install Playwright Browser
+### 3. Install Playwright Browsers
+
+```bash
+npx playwright install
+```
+
+For Chromium only:
 
 ```bash
 npx playwright install chromium
@@ -127,13 +211,25 @@ npx playwright install chromium
 Create a `.env` file in the project root.
 
 ```env
+ENV=qa
 BASE_URL=https://www.saucedemo.com
+API_BASE_URL=https://jsonplaceholder.typicode.com
 TEST_USERNAME=standard_user
 TEST_PASSWORD=secret_sauce
-ENV=qa
+LOG_LEVEL=info
 ```
 
-Do not commit `.env` or real credentials to GitHub.
+Environment-specific URLs can also be configured using:
+
+```env
+QA_BASE_URL=https://www.saucedemo.com
+STAGING_BASE_URL=https://www.saucedemo.com
+PRODUCTION_BASE_URL=https://www.saucedemo.com
+```
+
+Use appropriate environment-specific values for your application.
+
+**Important:** Never commit `.env` files, real credentials, authentication tokens or sensitive information to GitHub.
 
 ## Running Tests
 
@@ -149,7 +245,7 @@ npm test
 npm run test:headed
 ```
 
-### Run Tests in Playwright UI Mode
+### Run Tests in UI Mode
 
 ```bash
 npm run test:ui
@@ -167,72 +263,69 @@ npm run test:debug
 npm run test:chromium
 ```
 
-### Run TypeScript Validation
+### Run Firefox Tests
+
+```bash
+npm run test:firefox
+```
+
+### Run WebKit Tests
+
+```bash
+npm run test:webkit
+```
+
+### Run API Tests
+
+```bash
+npm run test:api
+```
+
+### Run Integration Tests
+
+```bash
+npm run test:integration
+```
+
+### Run Stage 4 Tests
+
+```bash
+npm run test:stage4
+```
+
+### TypeScript Validation
 
 ```bash
 npm run typecheck
 ```
 
-### View HTML Test Report
+### View Playwright HTML Report
 
 ```bash
 npm run test:report
 ```
 
-## Test Reporting
+---
 
-The framework uses the built-in Playwright HTML Reporter.
+## Stage 1 — Framework Foundation
 
-Execution evidence includes:
+Stage 1 establishes the foundational architecture of the automation framework.
 
-- Passed and failed test cases
-- Error details
-- Screenshots on failure
-- Videos retained for failed tests
-- Trace files for debugging
+### Capabilities
 
-## Development Roadmap
+- Playwright project initialization
+- TypeScript configuration
+- Dependency management
+- Environment configuration
+- Standardized project structure
+- Cross-browser configuration
+- Parallel execution configuration
 
-The framework will be enhanced incrementally.
+---
 
-- [x] Project initialization
-- [x] TypeScript configuration
-- [x] Playwright configuration
-- [x] Environment configuration
-- [x] Initial UI login tests
-- [ ] Page Object Model implementation
-- [ ] Custom Playwright fixtures
-- [ ] Reusable UI components
-- [ ] API automation framework
-- [ ] API schema validation
-- [ ] Data-driven testing
-- [ ] Authentication state management
-- [ ] Cross-browser execution
-- [ ] Parallel execution optimization
-- [ ] Advanced reporting with Allure
-- [ ] Logging and debugging utilities
-- [ ] ESLint and code quality checks
-- [ ] GitHub Actions CI/CD
-- [ ] Docker integration
-- [ ] Database validation
+## Stage 2 — Page Object Model and Custom Fixtures
 
-## Engineering Principles
-
-The framework follows these principles:
-
-- Separation of concerns
-- Reusable components
-- Type safety
-- Maintainability
-- Test isolation
-- Configuration management
-- Scalable test architecture
-- Reliable execution
-- Meaningful test reporting
-
-## Page Object Model and Custom Fixtures
-
-The framework uses the Page Object Model to separate application interactions from test scenarios.
+The framework implements the Page Object Model to separate application interactions from test scenarios.
 
 ### Page Objects
 
@@ -245,13 +338,13 @@ The framework uses the Page Object Model to separate application interactions fr
 
 ### Custom Fixtures
 
-Custom Playwright fixtures are implemented in:
+File:
 
 `src/fixtures/testFixtures.ts`
 
-The fixtures inject page objects into test functions and reuse Playwright's built-in test-scoped `page` fixture.
+Custom Playwright fixtures provide reusable page objects and API utilities.
 
-Example:
+### Example
 
 ```typescript
 test('should add a product to cart', async ({
@@ -286,7 +379,7 @@ test('should add a product to cart', async ({
 - Separation of test scenarios and UI implementation
 - Minimal shared base-page functionality
 
-### Current UI Test Coverage
+### UI Test Coverage
 
 - Login page validation
 - Successful login
@@ -297,9 +390,11 @@ test('should add a product to cart', async ({
 - Remove product from cart
 - Checkout navigation
 
-## Framework Utilities and Test Data Management
+---
 
-Stage 3 introduces reusable framework utilities for configuration, test data, logging, synchronization, screenshots and API operations.
+## Stage 3 — Framework Utilities and Test Data Management
+
+Stage 3 introduces reusable utilities for configuration, test data, logging, synchronization, screenshots and API operations.
 
 ### Configuration Management
 
@@ -315,19 +410,6 @@ Supported environments:
 
 Configuration is validated using Zod.
 
-Example environment variables:
-
-```env
-ENV=qa
-BASE_URL=https://www.saucedemo.com
-API_BASE_URL=https://jsonplaceholder.typicode.com
-TEST_USERNAME=standard_user
-TEST_PASSWORD=secret_sauce
-LOG_LEVEL=info
-```
-
-Environment-specific URLs can be configured using `QA_BASE_URL`, `STAGING_BASE_URL` and `PRODUCTION_BASE_URL`.
-
 ### Test Data Management
 
 Files:
@@ -338,17 +420,15 @@ Files:
 
 Test data is maintained separately from test implementation.
 
-The TestDataManager loads JSON files and validates their structure using Zod schemas.
-
 Benefits:
 
 - Reusable test data
 - Runtime validation
 - Type-safe test scenarios
-- Easier maintenance
 - Data-driven execution
+- Easier maintenance
 
-### Logging
+### Structured Logging
 
 File: `src/utils/Logger.ts`
 
@@ -378,7 +458,7 @@ Provides reusable condition-based synchronization:
 - Wait for URL changes
 - Wait for page load states
 
-Playwright's auto-waiting and web-first assertions remain the preferred synchronization mechanism. Fixed sleeps should be avoided.
+Playwright's auto-waiting and web-first assertions remain the preferred synchronization mechanism.
 
 ### Screenshot Utilities
 
@@ -387,7 +467,7 @@ File: `src/utils/ScreenshotUtils.ts`
 Provides:
 
 - Named screenshot capture
-- Full-page screenshot support
+- Full-page screenshots
 - Test-specific artifact storage
 - Screenshot attachments in Playwright reports
 
@@ -409,19 +489,6 @@ Supported HTTP methods:
 
 API utilities handle request execution. Expected status codes and business assertions remain in the test layer.
 
-### Custom Fixture Extensions
-
-File: `src/fixtures/testFixtures.ts`
-
-The custom fixture layer now provides:
-
-- LoginPage
-- ProductsPage
-- CartPage
-- ApiUtils
-
-These are test-scoped fixtures that reuse Playwright's managed `page` and `request` dependencies.
-
 ### Data-Driven Testing
 
 The framework supports generating independent tests from validated JSON scenarios.
@@ -435,69 +502,28 @@ Current login scenarios:
 
 Each scenario is reported and executed independently.
 
-### API Test Coverage
-
-The initial API suite demonstrates:
-
-- GET post by ID
-- POST create post
-- GET unknown post
-- HTTP status validation
-- Response body validation
-
-JSONPlaceholder is used as a public practice API. Its simulated POST responses should not be treated as persistent database records.
-
-### Current Framework Capabilities
-
-- [x] Page Object Model
-- [x] Custom Playwright fixtures
-- [x] Centralized configuration
-- [x] Zod configuration validation
-- [x] JSON test-data management
-- [x] Data-driven login tests
-- [x] Structured logging
-- [x] Reusable wait utilities
-- [x] Screenshot capture and report attachments
-- [x] Reusable API request utility
-- [x] UI and API test examples
-
-### Engineering Principles
-
-- Single responsibility
-- Separation of concerns
-- Dependency injection
-- Type safety
-- Test isolation
-- Runtime data validation
-- Reusable abstractions
-- Secure configuration management
-- Diagnostic logging
-- Reliable test synchronization
+---
 
 ## Stage 4 — Advanced API Automation
 
-Stage 4 extends the Enterprise Playwright TypeScript Automation Framework with a reusable API automation architecture.
+Stage 4 extends the framework with a reusable, layered API automation architecture.
 
-### Architecture
-
-The API automation layer follows a layered design:
+### API Architecture
 
 | Layer | Responsibility |
 |---|---|
-| API Client | Executes HTTP requests and manages common headers, URLs, and authentication |
-| Authentication | Retrieves, caches, and refreshes bearer tokens through a configurable provider |
-| Endpoint classes | Expose reusable methods for Posts, Users, and Comments |
-| Request specifications | Standardize HTTP methods, payloads, headers, query parameters, and timeouts |
-| Type models | Define request and response contracts |
-| Zod | Validates outgoing request data at runtime |
-| AJV | Validates API responses against JSON Schema |
-| Playwright fixtures | Create test-scoped API clients and endpoint objects |
-| API tests | Validate CRUD, chaining, negative, boundary, and schema scenarios |
-| Integration tests | Coordinate API preconditions and UI workflows |
+| API Client | HTTP requests, headers, URLs and authentication |
+| Authentication | Token retrieval, caching and refresh |
+| Endpoint Classes | Reusable Posts, Users and Comments methods |
+| Request Specifications | Standardized request configuration |
+| Type Models | Typed request and response contracts |
+| Zod | Request payload validation |
+| AJV | JSON response schema validation |
+| Fixtures | Test-scoped API dependencies |
+| API Tests | CRUD, negative and boundary scenarios |
+| Integration Tests | API-to-UI workflow orchestration |
 
-### API endpoints
-
-The demo uses JSONPlaceholder:
+### API Endpoints
 
 - `GET /posts`
 - `GET /posts/{id}`
@@ -515,27 +541,27 @@ The framework supports environment-provided bearer tokens and a pluggable token 
 
 Tokens are cached until they approach expiry. A shared in-progress refresh promise prevents parallel requests from unnecessarily requesting separate tokens.
 
-For production projects, connect `FunctionTokenProvider` to the application's actual OAuth or authentication endpoint. Store credentials in environment variables or CI/CD secrets.
+For production projects, connect `FunctionTokenProvider` to the application's actual authentication endpoint.
 
-### Validation strategy
+### Validation Strategy
 
 - TypeScript interfaces define request and response structures.
-- Zod validates request payloads before sending them.
+- Zod validates outgoing request payloads.
 - AJV validates response objects against JSON Schema.
-- API tests assert HTTP status codes and business data separately.
+- Tests validate HTTP status codes and business data separately.
 
-### Test coverage
+### Test Coverage
 
-| Test file | Coverage |
+| Test File | Coverage |
 |---|---|
-| `posts.crud.spec.ts` | Create, retrieve, update, patch, and delete |
-| `posts.chaining.spec.ts` | User → Posts → Comments request chaining |
-| `posts.negative.spec.ts` | Missing resources and invalid request payloads |
-| `posts.boundary.spec.ts` | First, last, zero, and out-of-range IDs |
+| `posts.crud.spec.ts` | CRUD operations |
+| `posts.chaining.spec.ts` | User → Posts → Comments |
+| `posts.negative.spec.ts` | Missing resources and invalid payloads |
+| `posts.boundary.spec.ts` | Boundary and out-of-range IDs |
 | `schema-validation.spec.ts` | Valid and invalid response contracts |
-| `api-to-ui.spec.ts` | API precondition followed by UI login workflow |
+| `api-to-ui.spec.ts` | API preconditions and UI workflows |
 
-### Run Stage 4 tests
+### Run Stage 4 Tests
 
 ```bash
 npm run typecheck
@@ -544,49 +570,41 @@ npm run test:integration
 npm run test:stage4
 ```
 
-### Important demo limitation
+### Integration Limitation
 
-JSONPlaceholder is a simulated REST API. POST, PUT, PATCH, and DELETE return representative responses but do not persist changes. The CRUD tests therefore validate the returned responses rather than assuming that subsequent GET requests will reflect those changes.
+The API-to-UI test demonstrates orchestration between two demo applications.
 
-The API-to-UI test demonstrates orchestration between two demo applications. For a real end-to-end integration test, connect both layers to the same application backend.
+For real end-to-end integration testing, connect both layers to the same application backend.
 
-### Engineering principles
-
-- Keep HTTP communication in the API client.
-- Keep endpoint-specific behavior in endpoint classes.
-- Keep assertions in test files.
-- Avoid hard-coded tokens and credentials.
-- Use test-scoped fixtures to support parallel execution.
-- Validate both request payloads and response contracts.
-- Keep API and UI test responsibilities separate, while allowing integration tests to coordinate both layers.
+---
 
 ## Stage 5 — CI/CD, Cross-Browser Execution and Docker
 
-Stage 5 makes the Enterprise Playwright TypeScript Automation Framework suitable for continuous integration and containerized execution.
+Stage 5 makes the framework suitable for continuous integration and containerized execution.
 
-### CI/CD architecture
+### CI/CD Architecture
 
-The framework uses GitHub Actions to automate:
+GitHub Actions automates:
 
-- TypeScript compilation and type checking
-- API automation tests
-- Chromium, Firefox, and WebKit UI tests
-- API-to-UI integration tests
+- TypeScript validation
+- API automation
+- Cross-browser UI testing
+- API-to-UI integration testing
 - Scheduled regression execution
 - Test report and failure artifact uploads
 
-### GitHub Actions workflows
+### GitHub Actions Workflows
 
 | Workflow | Purpose |
 |---|---|
-| `playwright-tests.yml` | Runs on pushes, pull requests, and manual triggers |
-| `scheduled-regression.yml` | Runs scheduled weekday regression tests |
+| `playwright-tests.yml` | Push, pull request and manual execution |
+| `scheduled-regression.yml` | Scheduled regression execution |
 
-The main pipeline separates API, UI, and integration tests into independent jobs. UI tests use a browser matrix to execute across Chromium, Firefox, and WebKit.
+The main pipeline separates API, UI and integration tests into independent jobs.
 
-### Cross-browser execution
+UI tests use a browser matrix for Chromium, Firefox and WebKit.
 
-Run tests against individual browsers:
+### Cross-Browser Execution
 
 ```bash
 npm run test:chromium
@@ -594,29 +612,17 @@ npm run test:firefox
 npm run test:webkit
 ```
 
-CI execution uses two workers and two retries. Local execution retains the Playwright default worker configuration.
+### Reports and Artifacts
 
-### Reports and artifacts
-
-The framework generates:
-
-- Playwright HTML report
-- JUnit XML report
-- Screenshots on failure
+- Playwright HTML reports
+- JUnit XML reports
+- Failure screenshots
 - Videos retained on failure
 - Playwright traces retained on failure
 
-GitHub Actions uploads the results as workflow artifacts so that failures can be investigated after execution.
+### Docker Support
 
-### Docker support
-
-The framework includes:
-
-- `docker/Dockerfile`
-- `.dockerignore`
-- `docker-compose.yml`
-
-Build the image:
+Build the Docker image:
 
 ```bash
 docker compose build
@@ -640,41 +646,365 @@ Run UI tests:
 docker compose run --rm playwright-tests npm run test:ui:all
 ```
 
-### Environment management
+### Environment Management
 
-The framework supports:
-
-- QA
-- Staging
-- Production
+The framework supports QA, staging and production environments.
 
 Environment-specific URLs and credentials are supplied through environment variables and GitHub Actions secrets.
 
-Production test execution should be restricted to approved, non-destructive smoke tests. Destructive workflows should use isolated QA or staging environments.
+Production execution should be restricted to approved, non-destructive smoke tests.
 
-### CI/CD engineering practices
+### CI/CD Engineering Practices
 
-- Use `npm ci` for reproducible dependency installation.
-- Use GitHub Secrets for sensitive credentials.
-- Run TypeScript checks before test execution.
-- Separate API, UI, and integration jobs.
-- Use browser matrix execution for cross-browser coverage.
-- Upload reports even when tests fail.
-- Retain traces, screenshots, and videos for debugging.
-- Use Docker to standardize the runtime environment.
-- Use scheduled regression tests to identify issues outside normal development cycles.
+- Reproducible dependency installation using `npm ci`
+- Secure credential management
+- TypeScript validation before execution
+- Independent API, UI and integration jobs
+- Cross-browser matrix execution
+- Artifact uploads after failed executions
+- Docker-based runtime consistency
+- Scheduled regression testing
 
-### GitHub Actions status badge
+---
 
-Add this badge near the top of the README after committing the workflow:
+## Stage 6 — Advanced Reporting and Analytics
 
-```markdown
-![Playwright Tests](https://github.com/YOUR_USERNAME/YOUR_REPOSITORY/actions/workflows/playwright-tests.yml/badge.svg)
+Stage 6 introduces a custom reporting architecture that extends Playwright's built-in reporting capabilities.
+
+The reporting layer provides execution metrics, failure classification, test evidence management, interactive dashboards and historical execution analytics.
+
+### 6.1 Custom Reporting Architecture
+
+The custom reporter integrates with Playwright's reporter lifecycle to collect execution information.
+
+Reporting responsibilities include:
+
+- Test execution results
+- Execution duration
+- Test status
+- Failure details
+- Execution summaries
+- Test evidence references
+- Structured report generation
+
+### 6.2 Execution Metrics and Analytics
+
+The framework calculates execution-level metrics to provide visibility into automation results.
+
+Metrics include:
+
+- Total tests
+- Passed tests
+- Failed tests
+- Skipped tests
+- Flaky tests
+- Pass percentage
+- Execution duration
+
+These metrics support execution analysis and reporting.
+
+### 6.3 Intelligent Failure Analyzer
+
+The failure analyzer categorizes test failures using error information and classification rules.
+
+Failure categories include:
+
+- Assertion failures
+- Timeout failures
+- Locator failures
+- Navigation failures
+- Network-related failures
+- Unclassified failures
+
+Classification helps identify recurring failure patterns and supports faster investigation.
+
+### 6.4 Test Evidence Management
+
+The evidence management layer organizes diagnostic information associated with test executions.
+
+Evidence includes:
+
+- Screenshots
+- Trace files
+- Videos
+- Error details
+- Test-specific artifact references
+
+Evidence is associated with the corresponding test execution for easier failure investigation.
+
+### 6.5 Interactive Reporting Dashboard
+
+The framework generates a standalone HTML dashboard using structured execution data.
+
+Dashboard capabilities include:
+
+- Execution summary
+- Test status visualization
+- Execution metrics
+- Failure analysis
+- Interactive charts
+- Test execution details
+
+The dashboard is generated using a dedicated data builder and dashboard generator.
+
+### Dashboard Preview
+
+Dashboard screenshots will be maintained in `docs/images/`.
+
+### 6.6 Historical Execution Analytics
+
+The framework maintains historical execution records to analyze automation performance across multiple test runs.
+
+Historical analytics include:
+
+- Pass-rate trends
+- Failure trends
+- Flaky-test trends
+- Execution duration trends
+
+Each execution record is stored separately, with an execution history index used for trend analysis.
+
+### Historical Analytics Architecture
+
+```mermaid
+flowchart TD
+    A[Playwright Execution] --> B[Custom Reporter]
+    B --> C[Execution Report]
+    C --> D[Historical Analytics]
+    D --> E[Individual Run Records]
+    D --> F[Execution History Index]
+    F --> G[Historical Dashboard Builder]
+    G --> H[Historical HTML Dashboard]
 ```
 
-Replace `YOUR_USERNAME` and `YOUR_REPOSITORY` with your GitHub account and repository details.
+### Reporting Architecture
+
+```mermaid
+flowchart TD
+    A[Playwright Test Runner] --> B[Custom Reporter]
+
+    B --> C[Execution Metrics]
+    B --> D[Failure Analyzer]
+    B --> E[Evidence Manager]
+    B --> F[Historical Analytics]
+
+    C --> G[Dashboard Data Builder]
+    D --> G
+    E --> G
+
+    G --> H[Execution Dashboard]
+
+    F --> I[Historical Dashboard Builder]
+    I --> J[Historical Dashboard]
+
+    H --> K[HTML Reports]
+    J --> K
+```
+
+### Historical Data Storage
+
+```text
+reports/
+├── html/
+│   ├── index.html
+│   ├── dashboard-data.json
+│   └── assets/
+│
+└── history/
+    ├── execution-history.json
+    ├── runs/
+    │   └── execution-records.json
+    └── html/
+        ├── index.html
+        ├── historical-dashboard-data.json
+        └── assets/
+```
+
+Individual historical records are generated per execution.
+
+Historical data is intended for local analytics and controlled CI aggregation. Concurrent CI jobs should not independently update the same history index.
+
+---
+
+## Reporting Commands
+
+### Generate Execution Dashboard
+
+```bash
+npm run dashboard:generate
+```
+
+### Generate Historical Dashboard
+
+```bash
+npm run dashboard:historical
+```
+
+### Serve Execution Dashboard Locally
+
+```bash
+npm run dashboard:serve
+```
+
+Open the local dashboard at:
+
+`http://localhost:4173`
+
+### Run Reporter Tests
+
+```bash
+npm run test:reporter
+```
+
+### Run Historical Analytics Tests
+
+```bash
+npm run test:historical
+```
+
+### Run Historical Analytics Integration Tests
+
+```bash
+npm run test:historical:integration
+```
+
+### Validate TypeScript
+
+```bash
+npm run typecheck
+```
+
+### Reporting Workflow
+
+```text
+Execute Tests
+     |
+     v
+Custom Reporter
+     |
+     v
+Generate Execution Metrics
+     |
+     v
+Classify Failures
+     |
+     v
+Collect Test Evidence
+     |
+     v
+Record Historical Execution
+     |
+     v
+Generate Dashboards
+     |
+     v
+Review Reports
+```
+
+## Dashboard Screenshots
+
+### Execution Dashboard
+
+The execution dashboard provides a visual overview of test execution results, automation metrics and failure analysis.
+
+![Execution Dashboard](docs/images/execution-dashboard.png)
+
+### Historical Analytics Dashboard
+
+The historical dashboard visualizes execution trends across multiple test runs.
+
+![Historical Analytics Dashboard](docs/images/historical-dashboard.png)
+
+### Failure Analysis
+
+The failure analyzer classifies test failures to support
+faster investigation and root-cause analysis.
+
+![Failure Analysis](docs/images/failure-analysis.png)
+
+---
+
+## Framework Engineering Principles
+
+- Single responsibility
+- Separation of concerns
+- Dependency injection
+- Type safety
+- Test isolation
+- Runtime data validation
+- Reusable abstractions
+- Secure configuration management
+- Structured logging
+- Reliable test synchronization
+- Maintainable architecture
+- Scalable reporting
+- Diagnostic evidence management
+
+## Current Framework Capabilities
+
+- [x] Project initialization
+- [x] TypeScript configuration
+- [x] Playwright configuration
+- [x] Environment configuration
+- [x] Page Object Model
+- [x] Custom Playwright fixtures
+- [x] Reusable UI components
+- [x] Data-driven testing
+- [x] Structured logging
+- [x] Screenshot utilities
+- [x] Wait utilities
+- [x] API automation framework
+- [x] API authentication
+- [x] Request and response validation
+- [x] JSON Schema validation
+- [x] API-to-UI integration
+- [x] Cross-browser execution
+- [x] Parallel execution
+- [x] GitHub Actions integration
+- [x] Scheduled regression execution
+- [x] Docker integration
+- [x] Custom reporting architecture
+- [x] Execution metrics and analytics
+- [x] Intelligent failure classification
+- [x] Test evidence management
+- [x] Interactive execution dashboard
+- [x] Historical execution analytics
+- [x] Historical analytics dashboard
+- [x] Reporting unit and integration tests
+
+## Development Roadmap
+
+| Stage | Description | Status |
+|---|---|---|
+| Stage 1 | Framework Foundation | Completed |
+| Stage 2 | Page Object Model and Fixtures | Completed |
+| Stage 3 | Utilities and Test Data Management | Completed |
+| Stage 4 | Advanced API Automation | Completed |
+| Stage 5 | CI/CD, Cross-Browser and Docker | Completed |
+| Stage 6 | Advanced Reporting and Analytics | Completed |
+| Stage 7 | Advanced CI/CD and DevOps Integration | Planned |
+| Stage 8 | Further Framework Enhancements | Planned |
+
+### Planned Enhancements
+
+- Advanced GitHub Actions workflow architecture
+- Environment-based CI execution
+- Advanced parallel execution and sharding
+- CI artifact publishing
+- Persistent historical analytics aggregation
+- Enhanced CI/CD integration testing
+- Additional code quality checks
+- Database validation
+
+## Security and Configuration Practices
+
+- Never commit `.env` files.
+- Never commit real credentials or tokens.
+- Use GitHub Actions secrets for sensitive values.
+- Keep environment-specific configuration externalized.
+- Review generated reports and evidence for sensitive information before publishing.
+- Restrict destructive tests to approved test environments.
 
 ## Author
 
-Developed as a Senior SDET portfolio project to demonstrate practical expertise in Playwright, TypeScript, test automation architecture, API testing and quality engineering.
-
+Developed as a Senior SDET portfolio project to demonstrate practical expertise in Playwright, TypeScript, test automation architecture, API testing, CI/CD, reporting and quality engineering.

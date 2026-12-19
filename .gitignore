@@ -1,4 +1,3 @@
-
 # Dependencies
 node_modules/
 
@@ -7,14 +6,36 @@ node_modules/
 .env.*
 !.env.example
 
-# Playwright reports
+# Playwright reports and test results
 playwright-report/
 test-results/
 blob-report/
+playwright/.cache/
+
+# Generated execution dashboards
+reports/html/
+
+# Generated historical dashboards and data
+reports/history/
+
+# Generated reporting output
+reports/json/
+reports/junit/
+reports/analytics/
 
 # Logs
 logs/
 *.log
+npm-debug.log*
+
+# TypeScript build artifacts
+dist/
+build/
+*.tsbuildinfo
+
+# Coverage
+coverage/
+.nyc_output/
 
 # IDE
 .vscode/
@@ -24,8 +45,7 @@ logs/
 .DS_Store
 Thumbs.db
 
-# Coverage
-coverage/
-
 # Temporary files
 *.tmp
+*.temp
+*.bak
