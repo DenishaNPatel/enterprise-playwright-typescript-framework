@@ -42,7 +42,8 @@
     "test:staging:ui": "cross-env ENV=staging playwright test tests/ui",
     "test:staging:api": "cross-env ENV=staging playwright test tests/api",
     "test:staging:integration": "cross-env ENV=staging playwright test tests/integration",
-    "test:production": "cross-env ENV=production ALLOW_PRODUCTION_TESTS=false playwright test"
+    "test:production": "cross-env ENV=production ALLOW_PRODUCTION_TESTS=false playwright test",
+    "validate:config": "playwright test --list --project=chromium"
   },
   "keywords": [],
   "author": "",

@@ -54,7 +54,7 @@ jobs:
       - name: Run TypeScript checks
         run: npm run typecheck
 
-    # ==========================================
+  # ==========================================
   # JOB 2: ENVIRONMENT CONFIGURATION VALIDATION
   # ==========================================
 
@@ -103,8 +103,8 @@ jobs:
         run: npm ci
 
       - name: Validate environment configuration
-        run: npx playwright test --list --project=chromium
-
+        run: npm run validate:config
+        
   # ==========================================
   # JOB 2: API TESTS
   # ==========================================
