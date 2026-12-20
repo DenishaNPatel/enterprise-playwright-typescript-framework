@@ -654,6 +654,41 @@ Environment-specific URLs and credentials are supplied through environment varia
 
 Production execution should be restricted to approved, non-destructive smoke tests.
 
+## Environment-Specific Execution
+
+The framework supports QA, Staging and Production
+environments with centralized configuration management.
+
+### Environment Matrix
+
+| Feature | QA | Staging | Production |
+|---------|----|---------|------------|
+| UI Testing | Yes | Yes | Read-only |
+| API Testing | Yes | Yes | Read-only |
+| Integration Testing | Yes | Yes | Read-only |
+| Write Operations | Yes | Yes | No |
+| Approval Required | No | No | Yes |
+
+### Execution Commands
+
+    npm run test:qa
+    npm run test:staging
+
+### Production Safety
+
+Production execution is protected through:
+
+- Explicit authorization
+- Read-only test filtering
+- API write-operation guards
+- GitHub Environment approval
+- Branch restrictions
+
+### Configuration Documentation
+
+See [Environment Configuration](docs/environment-configuration.md)
+for setup and execution instructions.
+
 ### CI/CD Engineering Practices
 
 - Reproducible dependency installation using `npm ci`
