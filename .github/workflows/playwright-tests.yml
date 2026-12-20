@@ -24,9 +24,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: playwright-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: playwright-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }}
 
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' || inputs.environment != 'production' }}
+  
 jobs:
 
   # ==========================================
