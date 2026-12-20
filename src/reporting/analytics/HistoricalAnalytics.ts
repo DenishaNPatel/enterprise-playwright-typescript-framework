@@ -112,7 +112,9 @@ export class HistoricalAnalytics {
       throw new Error(
         `Failed to load execution history: ${
           error instanceof Error ? error.message : String(error)
-        }`
+        }`, {
+        cause: error
+       }
       );
     }
   }

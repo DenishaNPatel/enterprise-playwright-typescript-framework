@@ -69,7 +69,9 @@ this.assetsDirectory = path.resolve(
           : String(error);
 
       throw new Error(
-        `Failed to load execution report from ${this.reportPath}: ${message}`
+        `Failed to load execution report from ${this.reportPath}: ${message}`, {
+        cause: error
+       }
       );
     }
   }

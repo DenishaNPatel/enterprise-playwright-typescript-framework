@@ -1,7 +1,7 @@
 
 import { test, expect } from '@playwright/test';
-import path from 'node:path';
 
+// eslint-disable-next-line no-empty-pattern
 test('should attach evidence for reporter validation', async ({}, testInfo) => {
   const evidenceContent = JSON.stringify({
     scenario: 'evidence-integration',

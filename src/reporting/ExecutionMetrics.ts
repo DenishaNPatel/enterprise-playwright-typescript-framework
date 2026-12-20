@@ -5,7 +5,6 @@ import type {
   ExecutionAnalytics,
   ProjectExecutionMetrics,
   SlowTestMetric,
-  TestExecutionRecord,
 } from './types/ReportTypes';
 
 interface MutableProjectMetrics {
@@ -25,9 +24,7 @@ export class ExecutionMetrics {
    * Every test is counted once, regardless of retries.
    */
   generate(
-    suite: Suite,
-    records: TestExecutionRecord[]
-  ): ExecutionAnalytics {
+    suite: Suite): ExecutionAnalytics {
     const tests = suite.allTests();
 
     const totalTests = tests.length;

@@ -52,7 +52,9 @@ export class TestDataManager {
             throw new Error(
                 `Unable to parse test-data file "${fileName}": ${
                     error instanceof Error ? error.message : String(error)
-                }`
+                }`, {
+                cause: error
+                }
             );
         }
 
