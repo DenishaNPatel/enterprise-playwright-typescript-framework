@@ -1,9 +1,7 @@
-
 import { Locator, Page } from '@playwright/test';
 import { BasePage } from './BasePage';
 
 export class CartPage extends BasePage {
-
     readonly pageTitle: Locator;
     readonly cartItems: Locator;
     readonly itemNames: Locator;
@@ -17,27 +15,18 @@ export class CartPage extends BasePage {
 
         this.cartItems = page.locator('.cart_item');
 
-        this.itemNames = page.locator(
-            '.cart_item .inventory_item_name'
-        );
+        this.itemNames = page.locator('.cart_item .inventory_item_name');
 
-        this.checkoutButton = page.locator(
-            '[data-test="checkout"]'
-        );
+        this.checkoutButton = page.locator('[data-test="checkout"]');
 
-        this.continueShoppingButton = page.locator(
-            '[data-test="continue-shopping"]'
-        );
+        this.continueShoppingButton = page.locator('[data-test="continue-shopping"]');
     }
 
     /**
      * Remove a product from the shopping cart.
      */
     async removeProduct(productId: string): Promise<void> {
-
-        const removeButton = this.page.locator(
-            `[data-test="remove-${productId}"]`
-        );
+        const removeButton = this.page.locator(`[data-test="remove-${productId}"]`);
 
         await removeButton.click();
     }

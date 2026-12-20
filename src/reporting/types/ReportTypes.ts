@@ -1,129 +1,119 @@
+export type TestExecutionStatus = 'passed' | 'failed' | 'timedOut' | 'skipped' | 'interrupted';
 
-export type TestExecutionStatus =
-  | 'passed'
-  | 'failed'
-  | 'timedOut'
-  | 'skipped'
-  | 'interrupted';
-
-export type TestOutcome =
-  | 'expected'
-  | 'unexpected'
-  | 'flaky'
-  | 'skipped';
+export type TestOutcome = 'expected' | 'unexpected' | 'flaky' | 'skipped';
 
 export interface TestErrorDetails {
-  message?: string;
-  stack?: string;
-  value?: string;
+    message?: string;
+    stack?: string;
+    value?: string;
 }
 
 export interface TestAttachmentDetails {
-  name: string;
-  contentType: string;
-  path?: string;
+    name: string;
+    contentType: string;
+    path?: string;
 }
 
 export interface TestAnnotationDetails {
-  type: string;
-  description?: string;
+    type: string;
+    description?: string;
 }
 
 export interface TestExecutionRecord {
-  testId: string;
-  title: string;
-  titlePath: string[];
-  file: string;
-  line: number;
-  column: number;
+    testId: string;
+    title: string;
+    titlePath: string[];
+    file: string;
+    line: number;
+    column: number;
 
-  project: string;
+    project: string;
 
-  status: TestExecutionStatus;
-  outcome: TestOutcome;
+    status: TestExecutionStatus;
+    outcome: TestOutcome;
 
-  retry: number;
-  durationMs: number;
-  startTime: string;
+    retry: number;
+    durationMs: number;
+    startTime: string;
 
-  errors: TestErrorDetails[];
-  attachments: TestAttachmentDetails[];
-  annotations: TestAnnotationDetails[];
+    errors: TestErrorDetails[];
+    attachments: TestAttachmentDetails[];
+    annotations: TestAnnotationDetails[];
 
-  failureAnalysis?: FailureAnalysis;
+    failureAnalysis?: FailureAnalysis;
 
-  evidence?: TestEvidence[];
+    evidence?: TestEvidence[];
 }
 
 export interface ExecutionSummary {
-  totalTests: number;
-  passed: number;
-  failed: number;
-  skipped: number;
-  flaky: number;
-  interrupted: number;
-  totalAttempts: number;
-  totalRetries: number;
-}
-
-export interface ExecutionReport {
-  framework: string;
-  reportVersion: string;
-  startTime: string;
-  endTime: string;
-  durationMs: number;
-  overallStatus: string;
-
-  summary: ExecutionSummary;
-
-  analytics: ExecutionAnalytics;
-
-  tests: TestExecutionRecord[];
-
-  evidenceSummary?: TestEvidenceSummary;
-}
-
-export interface ProjectExecutionMetrics {
-  project: string;
-  totalTests: number;
-  passed: number;
-  failed: number;
-  skipped: number;
-  flaky: number;
-  interrupted: number;
-  passRate: number;
-  averageDurationMs: number;
-}
-
-export interface SlowTestMetric {
-  testId: string;
-  title: string;
-  file: string;
-  project: string;
-  durationMs: number;
-}
-
-export interface ExecutionAnalytics {
-  passRate: number;
-  failureRate: number;
-  flakyRate: number;
-
-  averageTestDurationMs: number;
-  totalTestExecutionDurationMs: number;
-
-  totalRetries: number;
-
-  statusDistribution: {
+    totalTests: number;
     passed: number;
     failed: number;
     skipped: number;
     flaky: number;
     interrupted: number;
-  };
+    totalAttempts: number;
+    totalRetries: number;
+}
 
-  projectMetrics: ProjectExecutionMetrics[];
+export interface ExecutionReport {
+    framework: string;
+    reportVersion: string;
+    startTime: string;
+    endTime: string;
+    durationMs: number;
+    overallStatus: string;
 
-  slowestTests: SlowTestMetric[];
+    summary: ExecutionSummary;
+
+    analytics: ExecutionAnalytics;
+
+    tests: TestExecutionRecord[];
+
+    evidenceSummary?: TestEvidenceSummary;
+}
+
+export interface ProjectExecutionMetrics {
+    project: string;
+    totalTests: number;
+    passed: number;
+    failed: number;
+    skipped: number;
+    flaky: number;
+    interrupted: number;
+    passRate: number;
+    averageDurationMs: number;
+}
+
+export interface SlowTestMetric {
+    testId: string;
+    title: string;
+    file: string;
+    project: string;
+    durationMs: number;
+}
+
+export interface ExecutionAnalytics {
+    passRate: number;
+    failureRate: number;
+    flakyRate: number;
+
+    averageTestDurationMs: number;
+    totalTestExecutionDurationMs: number;
+
+    totalRetries: number;
+
+    statusDistribution: {
+        passed: number;
+        failed: number;
+        skipped: number;
+        flaky: number;
+        interrupted: number;
+    };
+
+    projectMetrics: ProjectExecutionMetrics[];
+
+    slowestTests: SlowTestMetric[];
 }
 
 // ============================================
@@ -131,303 +121,287 @@ export interface ExecutionAnalytics {
 // ============================================
 
 export type FailureCategory =
-  | 'assertion'
-  | 'locator'
-  | 'timeout'
-  | 'navigation'
-  | 'network'
-  | 'api'
-  | 'test-data'
-  | 'configuration'
-  | 'environment'
-  | 'unknown';
+    | 'assertion'
+    | 'locator'
+    | 'timeout'
+    | 'navigation'
+    | 'network'
+    | 'api'
+    | 'test-data'
+    | 'configuration'
+    | 'environment'
+    | 'unknown';
 
-export type FailureSeverity =
-  | 'low'
-  | 'medium'
-  | 'high'
-  | 'critical';
+export type FailureSeverity = 'low' | 'medium' | 'high' | 'critical';
 
-export type FailureConfidence =
-  | 'low'
-  | 'medium'
-  | 'high';
+export type FailureConfidence = 'low' | 'medium' | 'high';
 
 export interface FailureAnalysis {
-  category: FailureCategory;
+    category: FailureCategory;
 
-  severity: FailureSeverity;
+    severity: FailureSeverity;
 
-  confidence: FailureConfidence;
+    confidence: FailureConfidence;
 
-  summary: string;
+    summary: string;
 
-  probableCauses: string[];
+    probableCauses: string[];
 
-  recommendedActions: string[];
+    recommendedActions: string[];
 
-  matchedRules: string[];
+    matchedRules: string[];
 }
 
 // ============================================
 // Test Evidence Management Types
 // ============================================
 
-export type EvidenceType =
-  | 'screenshot'
-  | 'video'
-  | 'trace'
-  | 'attachment'
-  | 'other';
+export type EvidenceType = 'screenshot' | 'video' | 'trace' | 'attachment' | 'other';
 
-export type EvidenceStatus =
-  | 'available'
-  | 'missing'
-  | 'unavailable';
+export type EvidenceStatus = 'available' | 'missing' | 'unavailable';
 
 export interface TestEvidence {
-  evidenceId: string;
+    evidenceId: string;
 
-  testId: string;
+    testId: string;
 
-  testTitle: string;
+    testTitle: string;
 
-  project: string;
+    project: string;
 
-  type: EvidenceType;
+    type: EvidenceType;
 
-  name: string;
+    name: string;
 
-  contentType: string;
+    contentType: string;
 
-  filePath?: string;
+    filePath?: string;
 
-  sizeBytes?: number;
+    sizeBytes?: number;
 
-  status: EvidenceStatus;
+    status: EvidenceStatus;
 
-  capturedAt: string;
+    capturedAt: string;
 }
 
 export interface TestEvidenceSummary {
-  totalEvidence: number;
+    totalEvidence: number;
 
-  screenshots: number;
+    screenshots: number;
 
-  videos: number;
+    videos: number;
 
-  traces: number;
+    traces: number;
 
-  attachments: number;
+    attachments: number;
 
-  other: number;
+    other: number;
 
-  available: number;
+    available: number;
 
-  missing: number;
+    missing: number;
 
-  unavailable: number;
+    unavailable: number;
 }
 
 export interface DashboardKpi {
-  label: string;
-  value: number;
-  percentage?: number;
+    label: string;
+    value: number;
+    percentage?: number;
 }
 
 export interface DashboardChartData {
-  labels: string[];
-  values: number[];
+    labels: string[];
+    values: number[];
 }
 
 export interface DashboardProjectData {
-  project: string;
-  totalTests: number;
-  passed: number;
-  failed: number;
-  skipped: number;
-  flaky: number;
-  passRate: number;
-  averageDurationMs: number;
+    project: string;
+    totalTests: number;
+    passed: number;
+    failed: number;
+    skipped: number;
+    flaky: number;
+    passRate: number;
+    averageDurationMs: number;
 }
 
 export interface DashboardFailureData {
-  category: string;
-  count: number;
+    category: string;
+    count: number;
 }
 
 export interface DashboardSlowTest {
-  title: string;
-  file: string;
-  project: string;
-  durationMs: number;
+    title: string;
+    file: string;
+    project: string;
+    durationMs: number;
 }
 
 export interface DashboardData {
-  framework: string;
-  reportVersion: string;
-  overallStatus: string;
-  startTime: string;
-  endTime: string;
-  durationMs: number;
+    framework: string;
+    reportVersion: string;
+    overallStatus: string;
+    startTime: string;
+    endTime: string;
+    durationMs: number;
 
-  kpis: DashboardKpi[];
+    kpis: DashboardKpi[];
 
-  statusDistribution: DashboardChartData;
+    statusDistribution: DashboardChartData;
 
-  projectMetrics: DashboardProjectData[];
+    projectMetrics: DashboardProjectData[];
 
-  failureCategories: DashboardFailureData[];
+    failureCategories: DashboardFailureData[];
 
-  slowestTests: DashboardSlowTest[];
+    slowestTests: DashboardSlowTest[];
 
-  evidenceSummary: {
-    totalEvidence: number;
-    available: number;
-    missing: number;
-    unavailable: number;
-  };
+    evidenceSummary: {
+        totalEvidence: number;
+        available: number;
+        missing: number;
+        unavailable: number;
+    };
 
-  generatedAt: string;
+    generatedAt: string;
 }
 
 /**
  * Represents one historical test execution.
  */
 export interface HistoricalExecutionRecord {
-  runId: string;
+    runId: string;
 
-  framework: string;
+    framework: string;
 
-  reportVersion: string;
+    reportVersion: string;
 
-  startTime: string;
+    startTime: string;
 
-  endTime: string;
+    endTime: string;
 
-  durationMs: number;
+    durationMs: number;
 
-  overallStatus: string;
+    overallStatus: string;
 
-  summary: ExecutionSummary;
+    summary: ExecutionSummary;
 
-  analytics: ExecutionAnalytics;
+    analytics: ExecutionAnalytics;
 
-  evidenceSummary?: TestEvidenceSummary;
+    evidenceSummary?: TestEvidenceSummary;
 
-  reportPath: string;
+    reportPath: string;
 
-  recordedAt: string;
+    recordedAt: string;
 }
 
 /**
  * Stores all historical execution records.
  */
 export interface ExecutionHistory {
-  historyVersion: string;
+    historyVersion: string;
 
-  totalRuns: number;
+    totalRuns: number;
 
-  lastUpdated: string;
+    lastUpdated: string;
 
-  executions: HistoricalExecutionRecord[];
+    executions: HistoricalExecutionRecord[];
 }
 
 /**
  * Pass-rate trend across historical executions.
  */
 export interface PassRateTrend {
-  runId: string;
+    runId: string;
 
-  executionDate: string;
+    executionDate: string;
 
-  passRate: number;
+    passRate: number;
 
-  totalTests: number;
+    totalTests: number;
 
-  passed: number;
+    passed: number;
 
-  failed: number;
+    failed: number;
 }
 
 /**
  * Failure trend across historical executions.
  */
 export interface FailureTrend {
-  runId: string;
+    runId: string;
 
-  executionDate: string;
+    executionDate: string;
 
-  failureRate: number;
+    failureRate: number;
 
-  failed: number;
+    failed: number;
 
-  totalTests: number;
+    totalTests: number;
 }
 
 /**
  * Flaky test trend across historical executions.
  */
 export interface FlakyTestTrend {
-  runId: string;
+    runId: string;
 
-  executionDate: string;
+    executionDate: string;
 
-  flakyRate: number;
+    flakyRate: number;
 
-  flakyTests: number;
+    flakyTests: number;
 
-  totalTests: number;
+    totalTests: number;
 }
 
 /**
  * Execution duration trend.
  */
 export interface ExecutionDurationTrend {
-  runId: string;
+    runId: string;
 
-  executionDate: string;
+    executionDate: string;
 
-  durationMs: number;
+    durationMs: number;
 
-  averageTestDurationMs: number;
+    averageTestDurationMs: number;
 }
 
 /**
  * Aggregated historical analytics.
  */
 export interface HistoricalAnalyticsSummary {
-  totalRuns: number;
+    totalRuns: number;
 
-  averagePassRate: number;
+    averagePassRate: number;
 
-  averageFailureRate: number;
+    averageFailureRate: number;
 
-  averageFlakyRate: number;
+    averageFlakyRate: number;
 
-  averageExecutionDurationMs: number;
+    averageExecutionDurationMs: number;
 
-  passRateTrend: PassRateTrend[];
+    passRateTrend: PassRateTrend[];
 
-  failureTrend: FailureTrend[];
+    failureTrend: FailureTrend[];
 
-  flakyTestTrend: FlakyTestTrend[];
+    flakyTestTrend: FlakyTestTrend[];
 
-  executionDurationTrend: ExecutionDurationTrend[];
+    executionDurationTrend: ExecutionDurationTrend[];
 }
 
 export interface HistoricalDashboardData {
-  totalRuns: number;
-  averagePassRate: number;
-  averageFailureRate: number;
-  averageFlakyRate: number;
-  averageExecutionDurationMs: number;
+    totalRuns: number;
+    averagePassRate: number;
+    averageFailureRate: number;
+    averageFlakyRate: number;
+    averageExecutionDurationMs: number;
 
-  passRateTrend: PassRateTrend[];
-  failureTrend: FailureTrend[];
-  flakyTestTrend: FlakyTestTrend[];
-  executionDurationTrend: ExecutionDurationTrend[];
+    passRateTrend: PassRateTrend[];
+    failureTrend: FailureTrend[];
+    flakyTestTrend: FlakyTestTrend[];
+    executionDurationTrend: ExecutionDurationTrend[];
 
-  generatedAt: string;
+    generatedAt: string;
 }
-

@@ -6,55 +6,60 @@ import { Logger } from '../../../src/utils/Logger';
 
 const testDataManager = new TestDataManager();
 
-const loginData = testDataManager.load(
-    'loginData.json',
-    loginDataSchema
-);
+const loginData = testDataManager.load('loginData.json', loginDataSchema);
 
-test.describe('Data-driven login tests', {
-    tag: ['@regression']
-}, () => {
+const successfulLoginData = loginData.filter((data) => data.expectedResult === 'success');
 
-    for (const data of loginData) {
+const failedLoginData = loginData.filter((data) => data.expectedResult !== 'success');
 
-        test(data.scenario, async ({
-            loginPage,
-            productsPage,
-        }) => {
+test.describe(
+    'Data-driven login tests',
+    {
+        tag: ['@regression'],
+    },
+    () => {
+        test.describe('Successful login scenarios', () => {
+            for (const data of successfulLoginData) {
+                test(data.scenario, async ({ loginPage, productsPage }) => {
+                    Logger.info('Starting successful login scenario', {
+                        scenario: data.scenario,
+                        expectedResult: data.expectedResult,
+                    });
 
-            Logger.info('Starting login scenario', {
-                scenario: data.scenario,
-                expectedResult: data.expectedResult,
-            });
+                    await loginPage.goto();
 
-            await loginPage.goto();
+                    await loginPage.login(data.username, data.password);
 
-            await loginPage.login(
-                data.username,
-                data.password
-            );
+                    await expect(productsPage.pageTitle).toHaveText('Products');
 
-            if (data.expectedResult === 'success') {
+                    await expect(productsPage.inventoryItems).toHaveCount(6);
 
-                await expect(productsPage.pageTitle)
-                    .toHaveText('Products');
-
-                await expect(productsPage.inventoryItems)
-                    .toHaveCount(6);
-
-                Logger.info('Login succeeded', {
-                    scenario: data.scenario,
-                });
-
-            } else {
-
-                await expect(loginPage.errorMessage)
-                    .toBeVisible();
-
-                Logger.info('Expected login failure observed', {
-                    scenario: data.scenario,
+                    Logger.info('Login succeeded', {
+                        scenario: data.scenario,
+                    });
                 });
             }
         });
-    }
-});
+
+        test.describe('Unsuccessful login scenarios', () => {
+            for (const data of failedLoginData) {
+                test(data.scenario, async ({ loginPage }) => {
+                    Logger.info('Starting unsuccessful login scenario', {
+                        scenario: data.scenario,
+                        expectedResult: data.expectedResult,
+                    });
+
+                    await loginPage.goto();
+
+                    await loginPage.login(data.username, data.password);
+
+                    await expect(loginPage.errorMessage).toBeVisible();
+
+                    Logger.info('Expected login failure observed', {
+                        scenario: data.scenario,
+                    });
+                });
+            }
+        });
+    },
+);

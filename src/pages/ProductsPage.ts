@@ -1,9 +1,7 @@
-
 import { Locator, Page } from '@playwright/test';
 import { BasePage } from './BasePage';
 
 export class ProductsPage extends BasePage {
-
     readonly pageTitle: Locator;
     readonly inventoryItems: Locator;
     readonly cartIcon: Locator;
@@ -23,10 +21,7 @@ export class ProductsPage extends BasePage {
      * Example: sauce-labs-backpack
      */
     async addProductToCart(productId: string): Promise<void> {
-
-        const addButton = this.page.locator(
-            `[data-test="add-to-cart-${productId}"]`
-        );
+        const addButton = this.page.locator(`[data-test="add-to-cart-${productId}"]`);
 
         await addButton.click();
     }
@@ -35,10 +30,7 @@ export class ProductsPage extends BasePage {
      * Remove a product from the cart while on the products page.
      */
     async removeProductFromCart(productId: string): Promise<void> {
-
-        const removeButton = this.page.locator(
-            `[data-test="remove-${productId}"]`
-        );
+        const removeButton = this.page.locator(`[data-test="remove-${productId}"]`);
 
         await removeButton.click();
     }
@@ -54,7 +46,6 @@ export class ProductsPage extends BasePage {
      * Return the number of products displayed in the cart badge.
      */
     async getCartItemCount(): Promise<number> {
-
         const count = await this.cartBadge.textContent();
 
         return Number(count ?? 0);

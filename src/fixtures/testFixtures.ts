@@ -16,64 +16,55 @@ import { TokenManager } from '../api/auth/TokenManager';
 import { EnvironmentTokenProvider } from '../api/auth/TokenProvider';
 
 type TestFixtures = {
-  loginPage: LoginPage;
-  productsPage: ProductsPage;
-  cartPage: CartPage;
-  apiUtils: ApiUtils;
+    loginPage: LoginPage;
+    productsPage: ProductsPage;
+    cartPage: CartPage;
+    apiUtils: ApiUtils;
 
-  apiClient: ApiClient;
-  postsApi: PostsApi;
-  usersApi: UsersApi;
-  commentsApi: CommentsApi;
+    apiClient: ApiClient;
+    postsApi: PostsApi;
+    usersApi: UsersApi;
+    commentsApi: CommentsApi;
 };
 
 export const test = base.extend<TestFixtures>({
-  loginPage: async ({ page }, use) => {
-    await use(new LoginPage(page));
-  },
+    loginPage: async ({ page }, use) => {
+        await use(new LoginPage(page));
+    },
 
-  productsPage: async ({ page }, use) => {
-    await use(new ProductsPage(page));
-  },
+    productsPage: async ({ page }, use) => {
+        await use(new ProductsPage(page));
+    },
 
-  cartPage: async ({ page }, use) => {
-    await use(new CartPage(page));
-  },
+    cartPage: async ({ page }, use) => {
+        await use(new CartPage(page));
+    },
 
-  apiUtils: async ({ request }, use) => {
-    const apiUtils = new ApiUtils(
-      request,
-      configManager.get('apiBaseUrl')
-    );
+    apiUtils: async ({ request }, use) => {
+        const apiUtils = new ApiUtils(request, configManager.get('apiBaseUrl'));
 
-    await use(apiUtils);
-  },
+        await use(apiUtils);
+    },
 
-  apiClient: async ({ request }, use) => {
-    const tokenManager = new TokenManager(
-      new EnvironmentTokenProvider()
-    );
+    apiClient: async ({ request }, use) => {
+        const tokenManager = new TokenManager(new EnvironmentTokenProvider());
 
-    const client = new ApiClient(
-      request,
-      configManager.get('apiBaseUrl'),
-      tokenManager
-    );
+        const client = new ApiClient(request, configManager.get('apiBaseUrl'), tokenManager);
 
-    await use(client);
-  },
+        await use(client);
+    },
 
-  postsApi: async ({ apiClient }, use) => {
-    await use(new PostsApi(apiClient));
-  },
+    postsApi: async ({ apiClient }, use) => {
+        await use(new PostsApi(apiClient));
+    },
 
-  usersApi: async ({ apiClient }, use) => {
-    await use(new UsersApi(apiClient));
-  },
+    usersApi: async ({ apiClient }, use) => {
+        await use(new UsersApi(apiClient));
+    },
 
-  commentsApi: async ({ apiClient }, use) => {
-    await use(new CommentsApi(apiClient));
-  }
+    commentsApi: async ({ apiClient }, use) => {
+        await use(new CommentsApi(apiClient));
+    },
 });
 
 export { expect };

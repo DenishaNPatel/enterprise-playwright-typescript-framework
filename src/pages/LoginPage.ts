@@ -1,9 +1,7 @@
-
 import { Locator } from '@playwright/test';
 import { BasePage } from './BasePage';
 
 export class LoginPage extends BasePage {
-
     // Locators
     readonly usernameInput: Locator;
     readonly passwordInput: Locator;
@@ -23,7 +21,6 @@ export class LoginPage extends BasePage {
      * Login using the provided credentials.
      */
     async login(username: string, password: string): Promise<void> {
-
         await this.usernameInput.fill(username);
 
         await this.passwordInput.fill(password);

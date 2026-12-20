@@ -1,14 +1,9 @@
-
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import {
-    Page,
-    TestInfo,
-} from '@playwright/test';
+import { Page, TestInfo } from '@playwright/test';
 
 export class ScreenshotUtils {
-
     /**
      * Capture a screenshot and attach it to the current test report.
      */
@@ -16,12 +11,9 @@ export class ScreenshotUtils {
         page: Page,
         testInfo: TestInfo,
         name = 'screenshot',
-        fullPage = true
+        fullPage = true,
     ): Promise<string> {
-
-        const safeName = name
-            .replace(/[^a-zA-Z0-9_-]/g, '_')
-            .slice(0, 80);
+        const safeName = name.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80);
 
         const screenshotDirectory = testInfo.outputPath('screenshots');
 
@@ -29,10 +21,7 @@ export class ScreenshotUtils {
             recursive: true,
         });
 
-        const screenshotPath = path.join(
-            screenshotDirectory,
-            `${safeName}.png`
-        );
+        const screenshotPath = path.join(screenshotDirectory, `${safeName}.png`);
 
         await page.screenshot({
             path: screenshotPath,

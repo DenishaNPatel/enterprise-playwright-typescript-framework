@@ -1,10 +1,8 @@
-
 import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 
 export class TestDataManager {
-
     private readonly dataDirectory: string;
 
     constructor(dataDirectory = 'test-data') {
@@ -15,15 +13,8 @@ export class TestDataManager {
      * Load and parse a JSON test-data file.
      * The filename must be relative to the configured data directory.
      */
-    load<T>(
-        fileName: string,
-        schema: z.ZodType<T>
-    ): T {
-
-        if (
-            path.isAbsolute(fileName) ||
-            fileName.split(/[\\/]/).includes('..')
-        ) {
+    load<T>(fileName: string, schema: z.ZodType<T>): T {
+        if (path.isAbsolute(fileName) || fileName.split(/[\\/]/).includes('..')) {
             throw new Error('Invalid test-data file path.');
         }
 
@@ -52,18 +43,17 @@ export class TestDataManager {
             throw new Error(
                 `Unable to parse test-data file "${fileName}": ${
                     error instanceof Error ? error.message : String(error)
-                }`, {
-                cause: error
-                }
+                }`,
+                {
+                    cause: error,
+                },
             );
         }
 
         const result = schema.safeParse(rawData);
 
         if (!result.success) {
-            throw new Error(
-                `Invalid test data in "${fileName}": ${result.error.message}`
-            );
+            throw new Error(`Invalid test data in "${fileName}": ${result.error.message}`);
         }
 
         return result.data;

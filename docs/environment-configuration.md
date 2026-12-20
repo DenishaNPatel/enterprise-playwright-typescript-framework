@@ -4,28 +4,28 @@
 
 The framework supports three execution environments:
 
-| Environment | Purpose | Test execution |
-|-------------|---------|----------------|
-| QA | Functional and regression testing | All tests |
-| Staging | Pre-release validation | All tests |
-| Production | Controlled validation | Read-only tests |
+| Environment | Purpose                           | Test execution  |
+| ----------- | --------------------------------- | --------------- |
+| QA          | Functional and regression testing | All tests       |
+| Staging     | Pre-release validation            | All tests       |
+| Production  | Controlled validation             | Read-only tests |
 
 ## Environment Variables
 
-| Variable | Description |
-|----------|-------------|
-| ENV | Target execution environment |
-| QA_BASE_URL | QA application URL |
-| STAGING_BASE_URL | Staging application URL |
-| PRODUCTION_BASE_URL | Production application URL |
-| QA_API_BASE_URL | QA API endpoint |
-| STAGING_API_BASE_URL | Staging API endpoint |
-| PRODUCTION_API_BASE_URL | Production API endpoint |
-| TEST_USERNAME | Test account username |
-| TEST_PASSWORD | Test account password |
-| API_TOKEN | API authentication token |
-| ALLOW_PRODUCTION_TESTS | Production execution authorization |
-| LOG_LEVEL | Logging verbosity |
+| Variable                | Description                        |
+| ----------------------- | ---------------------------------- |
+| ENV                     | Target execution environment       |
+| QA_BASE_URL             | QA application URL                 |
+| STAGING_BASE_URL        | Staging application URL            |
+| PRODUCTION_BASE_URL     | Production application URL         |
+| QA_API_BASE_URL         | QA API endpoint                    |
+| STAGING_API_BASE_URL    | Staging API endpoint               |
+| PRODUCTION_API_BASE_URL | Production API endpoint            |
+| TEST_USERNAME           | Test account username              |
+| TEST_PASSWORD           | Test account password              |
+| API_TOKEN               | API authentication token           |
+| ALLOW_PRODUCTION_TESTS  | Production execution authorization |
+| LOG_LEVEL               | Logging verbosity                  |
 
 ## Supported Environments
 
@@ -67,12 +67,12 @@ The framework implements the following controls:
 
 ### Test Tags
 
-| Tag | Purpose |
-|-----|---------|
-| @smoke | Critical functionality validation |
-| @regression | Regression coverage |
-| @read-only | Eligible for production validation |
-| @write | Tests that modify application data |
+| Tag         | Purpose                            |
+| ----------- | ---------------------------------- |
+| @smoke      | Critical functionality validation  |
+| @regression | Regression coverage                |
+| @read-only  | Eligible for production validation |
+| @write      | Tests that modify application data |
 
 Only reviewed tests tagged @read-only should be
 eligible for production execution.

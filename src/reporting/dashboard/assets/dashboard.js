@@ -1,4 +1,3 @@
-
 /* =========================================
    1. Dashboard Initialization
 ========================================= */
@@ -7,23 +6,22 @@ let dashboardData = null;
 const dashboardCharts = {};
 
 document.addEventListener('DOMContentLoaded', async () => {
-  try {
-    dashboardData = await loadDashboardData();
+    try {
+        dashboardData = await loadDashboardData();
 
-    renderExecutionMetadata(dashboardData);
-    renderKpis(dashboardData);
-    renderStatusChart(dashboardData);
-    renderProjectChart(dashboardData);
-    renderFailureChart(dashboardData);
-    renderEvidenceChart(dashboardData);
-    renderSlowestTests(dashboardData);
-    renderFailureCategories(dashboardData);
-    renderEvidenceSummary(dashboardData);
-
-  } catch (error) {
-    console.error('Dashboard initialization failed:', error);
-    showDashboardError(error.message);
-  }
+        renderExecutionMetadata(dashboardData);
+        renderKpis(dashboardData);
+        renderStatusChart(dashboardData);
+        renderProjectChart(dashboardData);
+        renderFailureChart(dashboardData);
+        renderEvidenceChart(dashboardData);
+        renderSlowestTests(dashboardData);
+        renderFailureCategories(dashboardData);
+        renderEvidenceSummary(dashboardData);
+    } catch (error) {
+        console.error('Dashboard initialization failed:', error);
+        showDashboardError(error.message);
+    }
 });
 
 /* =========================================
@@ -31,15 +29,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 ========================================= */
 
 async function loadDashboardData() {
-  const response = await fetch('./dashboard-data.json');
+    const response = await fetch('./dashboard-data.json');
 
-  if (!response.ok) {
-    throw new Error(
-      `Unable to load dashboard data: ${response.status}`
-    );
-  }
+    if (!response.ok) {
+        throw new Error(`Unable to load dashboard data: ${response.status}`);
+    }
 
-  return await response.json();
+    return await response.json();
 }
 
 /* =========================================
@@ -47,42 +43,30 @@ async function loadDashboardData() {
 ========================================= */
 
 function renderExecutionMetadata(data) {
-  setText('framework-name', data.framework);
-  setText('report-version', data.reportVersion);
-  setText('start-time', formatDate(data.startTime));
-  setText('end-time', formatDate(data.endTime));
+    setText('framework-name', data.framework);
+    setText('report-version', data.reportVersion);
+    setText('start-time', formatDate(data.startTime));
+    setText('end-time', formatDate(data.endTime));
 
-  setText(
-    'execution-duration',
-    formatDuration(data.durationMs)
-  );
+    setText('execution-duration', formatDuration(data.durationMs));
 
-  setText(
-    'generated-at',
-    `Generated: ${formatDate(data.generatedAt)}`
-  );
+    setText('generated-at', `Generated: ${formatDate(data.generatedAt)}`);
 
-  setText(
-    'footer-report-version',
-    `Report Version: ${data.reportVersion}`
-  );
+    setText('footer-report-version', `Report Version: ${data.reportVersion}`);
 
-  const statusElement = document.getElementById('overall-status');
+    const statusElement = document.getElementById('overall-status');
 
-  if (statusElement) {
-    statusElement.textContent = data.overallStatus;
+    if (statusElement) {
+        statusElement.textContent = data.overallStatus;
 
-    statusElement.className = 'status-badge';
+        statusElement.className = 'status-badge';
 
-    if (data.overallStatus === 'passed') {
-      statusElement.classList.add('passed');
-    } else if (
-      data.overallStatus === 'failed' ||
-      data.overallStatus === 'timedout'
-    ) {
-      statusElement.classList.add('failed');
+        if (data.overallStatus === 'passed') {
+            statusElement.classList.add('passed');
+        } else if (data.overallStatus === 'failed' || data.overallStatus === 'timedout') {
+            statusElement.classList.add('failed');
+        }
     }
-  }
 }
 
 /* =========================================
@@ -90,50 +74,51 @@ function renderExecutionMetadata(data) {
 ========================================= */
 
 function renderKpis(data) {
-  const container = document.getElementById('kpi-container');
+    const container = document.getElementById('kpi-container');
 
-  if (!container) return;
+    if (!container) return;
 
-  container.innerHTML = '';
+    container.innerHTML = '';
 
-  const kpiStyles = {
-    'Total Tests': '',
-    Passed: 'success',
-    Failed: 'danger',
-    Skipped: 'warning',
-    Flaky: 'purple',
-    'Pass Rate': 'success',
-    'Failure Rate': 'danger',
-    'Total Retries': 'warning'
-  };
+    const kpiStyles = {
+        'Total Tests': '',
+        Passed: 'success',
+        Failed: 'danger',
+        Skipped: 'warning',
+        Flaky: 'purple',
+        'Pass Rate': 'success',
+        'Failure Rate': 'danger',
+        'Total Retries': 'warning',
+    };
 
-  data.kpis.forEach((kpi) => {
-    const card = document.createElement('div');
-    card.className = `kpi-card ${kpiStyles[kpi.label] ?? ''}`;
+    data.kpis.forEach((kpi) => {
+        const card = document.createElement('div');
+        card.className = `kpi-card ${kpiStyles[kpi.label] ?? ''}`;
 
-    const label = document.createElement('div');
-    label.className = 'kpi-label';
-    label.textContent = kpi.label;
+        const label = document.createElement('div');
+        label.className = 'kpi-label';
+        label.textContent = kpi.label;
 
-    const value = document.createElement('div');
-    value.className = 'kpi-value';
+        const value = document.createElement('div');
+        value.className = 'kpi-value';
 
-    value.textContent = kpi.percentage !== undefined
-      ? `${Number(kpi.percentage).toFixed(2)}%`
-      : String(kpi.value);
+        value.textContent =
+            kpi.percentage !== undefined
+                ? `${Number(kpi.percentage).toFixed(2)}%`
+                : String(kpi.value);
 
-    card.append(label, value);
+        card.append(label, value);
 
-    if (kpi.percentage !== undefined) {
-      const percentage = document.createElement('div');
-      percentage.className = 'kpi-percentage';
-      percentage.textContent = 'Execution percentage';
+        if (kpi.percentage !== undefined) {
+            const percentage = document.createElement('div');
+            percentage.className = 'kpi-percentage';
+            percentage.textContent = 'Execution percentage';
 
-      card.appendChild(percentage);
-    }
+            card.appendChild(percentage);
+        }
 
-    container.appendChild(card);
-  });
+        container.appendChild(card);
+    });
 }
 
 /* =========================================
@@ -141,43 +126,39 @@ function renderKpis(data) {
 ========================================= */
 
 function renderStatusChart(data) {
-  const canvas = document.getElementById('status-chart');
+    const canvas = document.getElementById('status-chart');
 
-  if (!canvas) return;
+    if (!canvas) return;
 
-  dashboardCharts.status = new Chart(canvas, {
-    type: 'doughnut',
+    dashboardCharts.status = new Chart(canvas, {
+        type: 'doughnut',
 
-    data: {
-      labels: data.statusDistribution.labels,
+        data: {
+            labels: data.statusDistribution.labels,
 
-      datasets: [{
-        data: data.statusDistribution.values,
+            datasets: [
+                {
+                    data: data.statusDistribution.values,
 
-        backgroundColor: [
-          '#16a34a',
-          '#dc2626',
-          '#d97706',
-          '#7c3aed',
-          '#64748b'
-        ],
+                    backgroundColor: ['#16a34a', '#dc2626', '#d97706', '#7c3aed', '#64748b'],
 
-        borderWidth: 2,
-        borderColor: '#ffffff'
-      }]
-    },
+                    borderWidth: 2,
+                    borderColor: '#ffffff',
+                },
+            ],
+        },
 
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
 
-      plugins: {
-        legend: {
-          position: 'bottom'
-        }
-      }
-    }
-  });
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                },
+            },
+        },
+    });
 }
 
 /* =========================================
@@ -185,74 +166,64 @@ function renderStatusChart(data) {
 ========================================= */
 
 function renderProjectChart(data) {
-  const canvas = document.getElementById('project-chart');
+    const canvas = document.getElementById('project-chart');
 
-  if (!canvas) return;
+    if (!canvas) return;
 
-  dashboardCharts.project = new Chart(canvas, {
-    type: 'bar',
+    dashboardCharts.project = new Chart(canvas, {
+        type: 'bar',
 
-    data: {
-      labels: data.projectMetrics.map(
-        (project) => project.project
-      ),
+        data: {
+            labels: data.projectMetrics.map((project) => project.project),
 
-      datasets: [
-        {
-          label: 'Passed',
-          data: data.projectMetrics.map(
-            (project) => project.passed
-          ),
-          backgroundColor: '#16a34a'
+            datasets: [
+                {
+                    label: 'Passed',
+                    data: data.projectMetrics.map((project) => project.passed),
+                    backgroundColor: '#16a34a',
+                },
+                {
+                    label: 'Failed',
+                    data: data.projectMetrics.map((project) => project.failed),
+                    backgroundColor: '#dc2626',
+                },
+                {
+                    label: 'Skipped',
+                    data: data.projectMetrics.map((project) => project.skipped),
+                    backgroundColor: '#d97706',
+                },
+                {
+                    label: 'Flaky',
+                    data: data.projectMetrics.map((project) => project.flaky),
+                    backgroundColor: '#7c3aed',
+                },
+            ],
         },
-        {
-          label: 'Failed',
-          data: data.projectMetrics.map(
-            (project) => project.failed
-          ),
-          backgroundColor: '#dc2626'
-        },
-        {
-          label: 'Skipped',
-          data: data.projectMetrics.map(
-            (project) => project.skipped
-          ),
-          backgroundColor: '#d97706'
-        },
-        {
-          label: 'Flaky',
-          data: data.projectMetrics.map(
-            (project) => project.flaky
-          ),
-          backgroundColor: '#7c3aed'
-        }
-      ]
-    },
 
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
 
-      scales: {
-        x: {
-          stacked: true
+            scales: {
+                x: {
+                    stacked: true,
+                },
+                y: {
+                    stacked: true,
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0,
+                    },
+                },
+            },
+
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                },
+            },
         },
-        y: {
-          stacked: true,
-          beginAtZero: true,
-          ticks: {
-            precision: 0
-          }
-        }
-      },
-
-      plugins: {
-        legend: {
-          position: 'bottom'
-        }
-      }
-    }
-  });
+    });
 }
 
 /* =========================================
@@ -260,51 +231,49 @@ function renderProjectChart(data) {
 ========================================= */
 
 function renderFailureChart(data) {
-  const canvas = document.getElementById('failure-chart');
+    const canvas = document.getElementById('failure-chart');
 
-  if (!canvas) return;
+    if (!canvas) return;
 
-  dashboardCharts.failure = new Chart(canvas, {
-    type: 'bar',
+    dashboardCharts.failure = new Chart(canvas, {
+        type: 'bar',
 
-    data: {
-      labels: data.failureCategories.map(
-        (failure) => failure.category
-      ),
+        data: {
+            labels: data.failureCategories.map((failure) => failure.category),
 
-      datasets: [{
-        label: 'Failure Count',
+            datasets: [
+                {
+                    label: 'Failure Count',
 
-        data: data.failureCategories.map(
-          (failure) => failure.count
-        ),
+                    data: data.failureCategories.map((failure) => failure.count),
 
-        backgroundColor: '#dc2626',
-        borderRadius: 5
-      }]
-    },
+                    backgroundColor: '#dc2626',
+                    borderRadius: 5,
+                },
+            ],
+        },
 
-    options: {
-      indexAxis: 'y',
-      responsive: true,
-      maintainAspectRatio: false,
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
 
-      scales: {
-        x: {
-          beginAtZero: true,
-          ticks: {
-            precision: 0
-          }
-        }
-      },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0,
+                    },
+                },
+            },
 
-      plugins: {
-        legend: {
-          display: false
-        }
-      }
-    }
-  });
+            plugins: {
+                legend: {
+                    display: false,
+                },
+            },
+        },
+    });
 }
 
 /* =========================================
@@ -312,51 +281,41 @@ function renderFailureChart(data) {
 ========================================= */
 
 function renderEvidenceChart(data) {
-  const canvas = document.getElementById('evidence-chart');
+    const canvas = document.getElementById('evidence-chart');
 
-  if (!canvas) return;
+    if (!canvas) return;
 
-  const evidence = data.evidenceSummary;
+    const evidence = data.evidenceSummary;
 
-  dashboardCharts.evidence = new Chart(canvas, {
-    type: 'doughnut',
+    dashboardCharts.evidence = new Chart(canvas, {
+        type: 'doughnut',
 
-    data: {
-      labels: [
-        'Available',
-        'Missing',
-        'Unavailable'
-      ],
+        data: {
+            labels: ['Available', 'Missing', 'Unavailable'],
 
-      datasets: [{
-        data: [
-          evidence.available,
-          evidence.missing,
-          evidence.unavailable
-        ],
+            datasets: [
+                {
+                    data: [evidence.available, evidence.missing, evidence.unavailable],
 
-        backgroundColor: [
-          '#16a34a',
-          '#dc2626',
-          '#d97706'
-        ],
+                    backgroundColor: ['#16a34a', '#dc2626', '#d97706'],
 
-        borderWidth: 2,
-        borderColor: '#ffffff'
-      }]
-    },
+                    borderWidth: 2,
+                    borderColor: '#ffffff',
+                },
+            ],
+        },
 
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
 
-      plugins: {
-        legend: {
-          position: 'bottom'
-        }
-      }
-    }
-  });
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                },
+            },
+        },
+    });
 }
 
 /* =========================================
@@ -364,35 +323,30 @@ function renderEvidenceChart(data) {
 ========================================= */
 
 function renderSlowestTests(data) {
-  const tbody = document.getElementById('slow-tests-body');
+    const tbody = document.getElementById('slow-tests-body');
 
-  if (!tbody) return;
+    if (!tbody) return;
 
-  tbody.replaceChildren();
+    tbody.replaceChildren();
 
-  if (data.slowestTests.length === 0) {
-    const row = tbody.insertRow();
-    const cell = row.insertCell();
+    if (data.slowestTests.length === 0) {
+        const row = tbody.insertRow();
+        const cell = row.insertCell();
 
-    cell.colSpan = 4;
-    cell.textContent = 'No test data available';
+        cell.colSpan = 4;
+        cell.textContent = 'No test data available';
 
-    return;
-  }
+        return;
+    }
 
-  data.slowestTests.forEach((test) => {
-    const row = tbody.insertRow();
+    data.slowestTests.forEach((test) => {
+        const row = tbody.insertRow();
 
-    [
-      test.title,
-      test.project,
-      test.file,
-      formatDuration(test.durationMs)
-    ].forEach((value) => {
-      const cell = row.insertCell();
-      cell.textContent = String(value);
+        [test.title, test.project, test.file, formatDuration(test.durationMs)].forEach((value) => {
+            const cell = row.insertCell();
+            cell.textContent = String(value);
+        });
     });
-  });
 }
 
 /* =========================================
@@ -400,33 +354,31 @@ function renderSlowestTests(data) {
 ========================================= */
 
 function renderFailureCategories(data) {
-  const tbody = document.getElementById(
-    'failure-categories-body'
-  );
+    const tbody = document.getElementById('failure-categories-body');
 
-  if (!tbody) return;
+    if (!tbody) return;
 
-  tbody.replaceChildren();
+    tbody.replaceChildren();
 
-  if (data.failureCategories.length === 0) {
-    const row = tbody.insertRow();
-    const cell = row.insertCell();
+    if (data.failureCategories.length === 0) {
+        const row = tbody.insertRow();
+        const cell = row.insertCell();
 
-    cell.colSpan = 2;
-    cell.textContent = 'No failures detected';
+        cell.colSpan = 2;
+        cell.textContent = 'No failures detected';
 
-    return;
-  }
+        return;
+    }
 
-  data.failureCategories.forEach((failure) => {
-    const row = tbody.insertRow();
+    data.failureCategories.forEach((failure) => {
+        const row = tbody.insertRow();
 
-    const categoryCell = row.insertCell();
-    categoryCell.textContent = failure.category;
+        const categoryCell = row.insertCell();
+        categoryCell.textContent = failure.category;
 
-    const countCell = row.insertCell();
-    countCell.textContent = String(failure.count);
-  });
+        const countCell = row.insertCell();
+        countCell.textContent = String(failure.count);
+    });
 }
 
 /* =========================================
@@ -434,52 +386,50 @@ function renderFailureCategories(data) {
 ========================================= */
 
 function renderEvidenceSummary(data) {
-  const container = document.getElementById(
-    'evidence-summary'
-  );
+    const container = document.getElementById('evidence-summary');
 
-  if (!container) return;
+    if (!container) return;
 
-  container.replaceChildren();
+    container.replaceChildren();
 
-  const evidence = data.evidenceSummary;
+    const evidence = data.evidenceSummary;
 
-  const cards = [
-    {
-      label: 'Total Evidence',
-      value: evidence.totalEvidence,
-      className: ''
-    },
-    {
-      label: 'Available',
-      value: evidence.available,
-      className: 'available'
-    },
-    {
-      label: 'Missing',
-      value: evidence.missing,
-      className: 'missing'
-    },
-    {
-      label: 'Unavailable',
-      value: evidence.unavailable,
-      className: 'unavailable'
-    }
-  ];
+    const cards = [
+        {
+            label: 'Total Evidence',
+            value: evidence.totalEvidence,
+            className: '',
+        },
+        {
+            label: 'Available',
+            value: evidence.available,
+            className: 'available',
+        },
+        {
+            label: 'Missing',
+            value: evidence.missing,
+            className: 'missing',
+        },
+        {
+            label: 'Unavailable',
+            value: evidence.unavailable,
+            className: 'unavailable',
+        },
+    ];
 
-  cards.forEach((item) => {
-    const card = document.createElement('div');
-    card.className = `evidence-card ${item.className}`;
+    cards.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = `evidence-card ${item.className}`;
 
-    const label = document.createElement('span');
-    label.textContent = item.label;
+        const label = document.createElement('span');
+        label.textContent = item.label;
 
-    const value = document.createElement('strong');
-    value.textContent = String(item.value);
+        const value = document.createElement('strong');
+        value.textContent = String(item.value);
 
-    card.append(label, value);
-    container.appendChild(card);
-  });
+        card.append(label, value);
+        container.appendChild(card);
+    });
 }
 
 /* =========================================
@@ -487,44 +437,44 @@ function renderEvidenceSummary(data) {
 ========================================= */
 
 function setText(elementId, value) {
-  const element = document.getElementById(elementId);
+    const element = document.getElementById(elementId);
 
-  if (element) {
-    element.textContent = value ?? '--';
-  }
+    if (element) {
+        element.textContent = value ?? '--';
+    }
 }
 
 function formatDate(value) {
-  if (!value) return '--';
+    if (!value) return '--';
 
-  const date = new Date(value);
+    const date = new Date(value);
 
-  if (Number.isNaN(date.getTime())) {
-    return '--';
-  }
+    if (Number.isNaN(date.getTime())) {
+        return '--';
+    }
 
-  return date.toLocaleString();
+    return date.toLocaleString();
 }
 
 function formatDuration(durationMs) {
-  if (!Number.isFinite(durationMs) || durationMs < 0) {
-    return '--';
-  }
+    if (!Number.isFinite(durationMs) || durationMs < 0) {
+        return '--';
+    }
 
-  if (durationMs < 1000) {
-    return `${Math.round(durationMs)} ms`;
-  }
+    if (durationMs < 1000) {
+        return `${Math.round(durationMs)} ms`;
+    }
 
-  const totalSeconds = Math.floor(durationMs / 1000);
+    const totalSeconds = Math.floor(durationMs / 1000);
 
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
 
-  if (minutes > 0) {
-    return `${minutes}m ${seconds}s`;
-  }
+    if (minutes > 0) {
+        return `${minutes}m ${seconds}s`;
+    }
 
-  return `${seconds}s`;
+    return `${seconds}s`;
 }
 
 /* =========================================
@@ -532,17 +482,14 @@ function formatDuration(durationMs) {
 ========================================= */
 
 function showDashboardError(message) {
-  const container = document.querySelector(
-    '.dashboard-container'
-  );
+    const container = document.querySelector('.dashboard-container');
 
-  if (!container) return;
+    if (!container) return;
 
-  const errorElement = document.createElement('div');
+    const errorElement = document.createElement('div');
 
-  errorElement.className = 'dashboard-error';
-  errorElement.textContent =
-    `Dashboard could not be loaded: ${message}`;
+    errorElement.className = 'dashboard-error';
+    errorElement.textContent = `Dashboard could not be loaded: ${message}`;
 
-  container.prepend(errorElement);
+    container.prepend(errorElement);
 }

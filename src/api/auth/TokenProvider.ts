@@ -1,10 +1,10 @@
 export interface AccessToken {
-  value: string;
-  expiresAt: number;
+    value: string;
+    expiresAt: number;
 }
 
 export interface TokenProvider {
-  getToken(): Promise<AccessToken>;
+    getToken(): Promise<AccessToken>;
 }
 
 /**
@@ -15,20 +15,18 @@ export interface TokenProvider {
  * supplied token as valid until the current process ends.
  */
 export class EnvironmentTokenProvider implements TokenProvider {
-  async getToken(): Promise<AccessToken> {
-    const value = process.env.API_TOKEN;
+    async getToken(): Promise<AccessToken> {
+        const value = process.env.API_TOKEN;
 
-    if (!value) {
-      throw new Error(
-        'API_TOKEN is missing. Configure it in the environment.'
-      );
+        if (!value) {
+            throw new Error('API_TOKEN is missing. Configure it in the environment.');
+        }
+
+        return {
+            value,
+            expiresAt: Number.MAX_SAFE_INTEGER,
+        };
     }
-
-    return {
-      value,
-      expiresAt: Number.MAX_SAFE_INTEGER
-    };
-  }
 }
 
 /**
@@ -36,11 +34,9 @@ export class EnvironmentTokenProvider implements TokenProvider {
  * issue and refresh tokens.
  */
 export class FunctionTokenProvider implements TokenProvider {
-  constructor(
-    private readonly tokenFunction: () => Promise<AccessToken>
-  ) {}
+    constructor(private readonly tokenFunction: () => Promise<AccessToken>) {}
 
-  async getToken(): Promise<AccessToken> {
-    return this.tokenFunction();
-  }
+    async getToken(): Promise<AccessToken> {
+        return this.tokenFunction();
+    }
 }

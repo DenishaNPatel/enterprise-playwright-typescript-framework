@@ -1,38 +1,29 @@
-
-import type {
-  HistoricalAnalyticsSummary,
-  HistoricalDashboardData
-} from '../types/ReportTypes';
+import type { HistoricalAnalyticsSummary, HistoricalDashboardData } from '../types/ReportTypes';
 
 export class HistoricalDashboardBuilder {
-  build(
-    analytics: HistoricalAnalyticsSummary
-  ): HistoricalDashboardData {
-    return {
-      totalRuns: analytics.totalRuns,
+    build(analytics: HistoricalAnalyticsSummary): HistoricalDashboardData {
+        return {
+            totalRuns: analytics.totalRuns,
 
-      averagePassRate: analytics.averagePassRate,
+            averagePassRate: analytics.averagePassRate,
 
-      averageFailureRate: analytics.averageFailureRate,
+            averageFailureRate: analytics.averageFailureRate,
 
-      averageFlakyRate: analytics.averageFlakyRate,
+            averageFlakyRate: analytics.averageFlakyRate,
 
-      averageExecutionDurationMs:
-        analytics.averageExecutionDurationMs,
+            averageExecutionDurationMs: analytics.averageExecutionDurationMs,
 
-      passRateTrend: analytics.passRateTrend,
+            passRateTrend: analytics.passRateTrend,
 
-      failureTrend: analytics.failureTrend,
+            failureTrend: analytics.failureTrend,
 
-      flakyTestTrend: analytics.flakyTestTrend,
+            flakyTestTrend: analytics.flakyTestTrend,
 
-      executionDurationTrend:
-        analytics.executionDurationTrend,
+            executionDurationTrend: analytics.executionDurationTrend,
 
-      generatedAt: new Date().toISOString()
-    };
-  }
+            generatedAt: new Date().toISOString(),
+        };
+    }
 }
 
-export const historicalDashboardBuilder =
-  new HistoricalDashboardBuilder();
+export const historicalDashboardBuilder = new HistoricalDashboardBuilder();

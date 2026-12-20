@@ -1,4 +1,3 @@
-
 import { z } from 'zod';
 
 export const loginDataSchema = z.array(
@@ -7,7 +6,7 @@ export const loginDataSchema = z.array(
         username: z.string(),
         password: z.string(),
         expectedResult: z.enum(['success', 'failure']),
-    })
+    }),
 );
 
 export type LoginTestData = z.infer<typeof loginDataSchema>;

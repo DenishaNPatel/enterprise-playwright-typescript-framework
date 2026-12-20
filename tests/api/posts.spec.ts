@@ -1,10 +1,7 @@
-
 import { test, expect } from '../../src/fixtures/testFixtures';
 
 test.describe('Posts API', () => {
-
     test('should retrieve a post by ID', async ({ apiUtils }) => {
-
         const response = await apiUtils.get('/posts/1');
 
         expect(response.status()).toBe(200);
@@ -20,7 +17,6 @@ test.describe('Posts API', () => {
     });
 
     test('should create a post', async ({ apiUtils }) => {
-
         const response = await apiUtils.post('/posts', {
             data: {
                 title: 'Playwright API Test',
@@ -40,13 +36,9 @@ test.describe('Posts API', () => {
         });
     });
 
-    test('should return not found for an unknown post', async ({
-        apiUtils
-    }) => {
-
+    test('should return not found for an unknown post', async ({ apiUtils }) => {
         const response = await apiUtils.get('/posts/999999');
 
         expect(response.status()).toBe(404);
     });
-
 });

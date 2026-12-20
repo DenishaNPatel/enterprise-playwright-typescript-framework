@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Playwright generated files
+playwright-report/
+test-results/
+playwright/.cache/
+blob-report/
+
+# Framework reports
+reports/
+allure-results/
+allure-report/
+
+# Build output
+dist/
+build/
+coverage/
+
+# Git
+.git/
+
+# Environment files
+.env
+.env.*
+
+# Lock files
+package-lock.json
+
+# Generated logs
+logs/
+*.log
+
+# Editor configuration
+.vscode/

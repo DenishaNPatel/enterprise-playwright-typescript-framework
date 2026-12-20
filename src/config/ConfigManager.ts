@@ -16,19 +16,15 @@ const rawConfigSchema = z.object({
     QA_API_BASE_URL: z.string().url().optional().or(z.literal('')),
     STAGING_API_BASE_URL: z.string().url().optional().or(z.literal('')),
     PRODUCTION_API_BASE_URL: z.string().url().optional().or(z.literal('')),
-    
+
     TEST_USERNAME: z.string().min(1),
     TEST_PASSWORD: z.string().min(1),
 
-    ALLOW_PRODUCTION_TESTS: z
-        .enum(['true', 'false'])
-        .default('false'),
+    ALLOW_PRODUCTION_TESTS: z.enum(['true', 'false']).default('false'),
 
     CI: z.string().optional(),
 
-    LOG_LEVEL: z
-        .enum(['error', 'warn', 'info', 'debug'])
-        .default('info'),
+    LOG_LEVEL: z.enum(['error', 'warn', 'info', 'debug']).default('info'),
 });
 
 export interface AppConfig {
@@ -43,19 +39,15 @@ export interface AppConfig {
 }
 
 class ConfigManager {
-
     private static instance: ConfigManager;
 
     private readonly config: Readonly<AppConfig>;
 
     private constructor() {
-
         const result = rawConfigSchema.safeParse(process.env);
 
         if (!result.success) {
-            throw new Error(
-                `Invalid configuration:\n${result.error.message}`
-            );
+            throw new Error(`Invalid configuration:\n${result.error.message}`);
         }
 
         const raw = result.data;
@@ -69,34 +61,28 @@ class ConfigManager {
         const baseUrl = environmentUrls[raw.ENV];
 
         if (!baseUrl) {
-            throw new Error(
-                `No base URL configured for environment "${raw.ENV}".`
-            );
+            throw new Error(`No base URL configured for environment "${raw.ENV}".`);
         }
 
-        const allowProductionTests =
-            raw.ALLOW_PRODUCTION_TESTS === 'true';
+        const allowProductionTests = raw.ALLOW_PRODUCTION_TESTS === 'true';
 
         if (raw.ENV === 'production' && !allowProductionTests) {
             throw new Error(
-                'Production execution is disabled. ' +
-                'Explicit authorization is required.'
+                'Production execution is disabled. ' + 'Explicit authorization is required.',
             );
         }
 
         const environmentApiUrls = {
-         qa: raw.QA_API_BASE_URL ?? raw.API_BASE_URL,
-          staging: raw.STAGING_API_BASE_URL,
-           production: raw.PRODUCTION_API_BASE_URL,
+            qa: raw.QA_API_BASE_URL ?? raw.API_BASE_URL,
+            staging: raw.STAGING_API_BASE_URL,
+            production: raw.PRODUCTION_API_BASE_URL,
         };
 
-    const apiBaseUrl = environmentApiUrls[raw.ENV];
+        const apiBaseUrl = environmentApiUrls[raw.ENV];
 
-    if (!apiBaseUrl) {
-    throw new Error(
-        `No API base URL configured for environment "${raw.ENV}".`
-        );
-    }
+        if (!apiBaseUrl) {
+            throw new Error(`No API base URL configured for environment "${raw.ENV}".`);
+        }
 
         this.config = Object.freeze({
             environment: raw.ENV,
@@ -111,7 +97,6 @@ class ConfigManager {
     }
 
     static getInstance(): ConfigManager {
-
         if (!ConfigManager.instance) {
             ConfigManager.instance = new ConfigManager();
         }

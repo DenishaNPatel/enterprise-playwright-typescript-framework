@@ -25,20 +25,20 @@ This project demonstrates enterprise-style automation architecture, UI and API t
 
 ## Technology Stack
 
-| Technology | Purpose |
-|---|---|
-| Playwright | Browser automation and testing |
-| TypeScript | Type-safe programming |
-| Node.js | JavaScript runtime |
-| npm | Package management |
-| dotenv | Environment configuration |
-| Zod | Runtime schema validation |
-| AJV | JSON Schema validation |
-| Winston | Structured logging |
-| Git | Version control |
-| GitHub Actions | CI/CD integration |
-| Docker | Containerized execution |
-| Prettier | Code formatting |
+| Technology     | Purpose                        |
+| -------------- | ------------------------------ |
+| Playwright     | Browser automation and testing |
+| TypeScript     | Type-safe programming          |
+| Node.js        | JavaScript runtime             |
+| npm            | Package management             |
+| dotenv         | Environment configuration      |
+| Zod            | Runtime schema validation      |
+| AJV            | JSON Schema validation         |
+| Winston        | Structured logging             |
+| Git            | Version control                |
+| GitHub Actions | CI/CD integration              |
+| Docker         | Containerized execution        |
+| Prettier       | Code formatting                |
 
 ## Application Under Test
 
@@ -123,19 +123,19 @@ enterprise-playwright-typescript-framework/
 
 ## Architectural Components
 
-| Component | Responsibility |
-|---|---|
-| Tests | UI, API, integration and reporting test scenarios |
-| Pages | Page-specific UI interactions |
-| Components | Reusable UI components |
-| Fixtures | Dependency injection and test lifecycle |
-| API | API clients, endpoints, models and authentication |
-| Config | Environment configuration and validation |
-| Utils | Logging, synchronization and reusable utilities |
-| Reporting | Execution reporting and analytics |
-| Dashboard | Interactive execution and historical dashboards |
-| Test Data | Externalized and validated test data |
-| Scripts | Dashboard generation and local preview |
+| Component  | Responsibility                                    |
+| ---------- | ------------------------------------------------- |
+| Tests      | UI, API, integration and reporting test scenarios |
+| Pages      | Page-specific UI interactions                     |
+| Components | Reusable UI components                            |
+| Fixtures   | Dependency injection and test lifecycle           |
+| API        | API clients, endpoints, models and authentication |
+| Config     | Environment configuration and validation          |
+| Utils      | Logging, synchronization and reusable utilities   |
+| Reporting  | Execution reporting and analytics                 |
+| Dashboard  | Interactive execution and historical dashboards   |
+| Test Data  | Externalized and validated test data              |
+| Scripts    | Dashboard generation and local preview            |
 
 ## High-Level Framework Architecture
 
@@ -329,12 +329,12 @@ The framework implements the Page Object Model to separate application interacti
 
 ### Page Objects
 
-| Page Object | Responsibility |
-|---|---|
-| BasePage | Common page operations |
-| LoginPage | Login interactions and validation |
+| Page Object  | Responsibility                      |
+| ------------ | ----------------------------------- |
+| BasePage     | Common page operations              |
+| LoginPage    | Login interactions and validation   |
 | ProductsPage | Product listing and cart operations |
-| CartPage | Shopping cart operations |
+| CartPage     | Shopping cart operations            |
 
 ### Custom Fixtures
 
@@ -347,26 +347,16 @@ Custom Playwright fixtures provide reusable page objects and API utilities.
 ### Example
 
 ```typescript
-test('should add a product to cart', async ({
-    loginPage,
-    productsPage,
-    cartPage
-}) => {
+test('should add a product to cart', async ({ loginPage, productsPage, cartPage }) => {
     await loginPage.goto();
 
-    await loginPage.login(
-        'standard_user',
-        'secret_sauce'
-    );
+    await loginPage.login('standard_user', 'secret_sauce');
 
-    await productsPage.addProductToCart(
-        'sauce-labs-backpack'
-    );
+    await productsPage.addProductToCart('sauce-labs-backpack');
 
     await productsPage.openCart();
 
-    await expect(cartPage.itemNames)
-        .toContainText('Sauce Labs Backpack');
+    await expect(cartPage.itemNames).toContainText('Sauce Labs Backpack');
 });
 ```
 
@@ -510,18 +500,18 @@ Stage 4 extends the framework with a reusable, layered API automation architectu
 
 ### API Architecture
 
-| Layer | Responsibility |
-|---|---|
-| API Client | HTTP requests, headers, URLs and authentication |
-| Authentication | Token retrieval, caching and refresh |
-| Endpoint Classes | Reusable Posts, Users and Comments methods |
-| Request Specifications | Standardized request configuration |
-| Type Models | Typed request and response contracts |
-| Zod | Request payload validation |
-| AJV | JSON response schema validation |
-| Fixtures | Test-scoped API dependencies |
-| API Tests | CRUD, negative and boundary scenarios |
-| Integration Tests | API-to-UI workflow orchestration |
+| Layer                  | Responsibility                                  |
+| ---------------------- | ----------------------------------------------- |
+| API Client             | HTTP requests, headers, URLs and authentication |
+| Authentication         | Token retrieval, caching and refresh            |
+| Endpoint Classes       | Reusable Posts, Users and Comments methods      |
+| Request Specifications | Standardized request configuration              |
+| Type Models            | Typed request and response contracts            |
+| Zod                    | Request payload validation                      |
+| AJV                    | JSON response schema validation                 |
+| Fixtures               | Test-scoped API dependencies                    |
+| API Tests              | CRUD, negative and boundary scenarios           |
+| Integration Tests      | API-to-UI workflow orchestration                |
 
 ### API Endpoints
 
@@ -552,14 +542,14 @@ For production projects, connect `FunctionTokenProvider` to the application's ac
 
 ### Test Coverage
 
-| Test File | Coverage |
-|---|---|
-| `posts.crud.spec.ts` | CRUD operations |
-| `posts.chaining.spec.ts` | User → Posts → Comments |
-| `posts.negative.spec.ts` | Missing resources and invalid payloads |
-| `posts.boundary.spec.ts` | Boundary and out-of-range IDs |
-| `schema-validation.spec.ts` | Valid and invalid response contracts |
-| `api-to-ui.spec.ts` | API preconditions and UI workflows |
+| Test File                   | Coverage                               |
+| --------------------------- | -------------------------------------- |
+| `posts.crud.spec.ts`        | CRUD operations                        |
+| `posts.chaining.spec.ts`    | User → Posts → Comments                |
+| `posts.negative.spec.ts`    | Missing resources and invalid payloads |
+| `posts.boundary.spec.ts`    | Boundary and out-of-range IDs          |
+| `schema-validation.spec.ts` | Valid and invalid response contracts   |
+| `api-to-ui.spec.ts`         | API preconditions and UI workflows     |
 
 ### Run Stage 4 Tests
 
@@ -595,10 +585,10 @@ GitHub Actions automates:
 
 ### GitHub Actions Workflows
 
-| Workflow | Purpose |
-|---|---|
-| `playwright-tests.yml` | Push, pull request and manual execution |
-| `scheduled-regression.yml` | Scheduled regression execution |
+| Workflow                   | Purpose                                 |
+| -------------------------- | --------------------------------------- |
+| `playwright-tests.yml`     | Push, pull request and manual execution |
+| `scheduled-regression.yml` | Scheduled regression execution          |
 
 The main pipeline separates API, UI and integration tests into independent jobs.
 
@@ -661,13 +651,13 @@ environments with centralized configuration management.
 
 ### Environment Matrix
 
-| Feature | QA | Staging | Production |
-|---------|----|---------|------------|
-| UI Testing | Yes | Yes | Read-only |
-| API Testing | Yes | Yes | Read-only |
-| Integration Testing | Yes | Yes | Read-only |
-| Write Operations | Yes | Yes | No |
-| Approval Required | No | No | Yes |
+| Feature             | QA  | Staging | Production |
+| ------------------- | --- | ------- | ---------- |
+| UI Testing          | Yes | Yes     | Read-only  |
+| API Testing         | Yes | Yes     | Read-only  |
+| Integration Testing | Yes | Yes     | Read-only  |
+| Write Operations    | Yes | Yes     | No         |
+| Approval Required   | No  | No      | Yes        |
 
 ### Execution Commands
 
@@ -1009,16 +999,16 @@ faster investigation and root-cause analysis.
 
 ## Development Roadmap
 
-| Stage | Description | Status |
-|---|---|---|
-| Stage 1 | Framework Foundation | Completed |
-| Stage 2 | Page Object Model and Fixtures | Completed |
-| Stage 3 | Utilities and Test Data Management | Completed |
-| Stage 4 | Advanced API Automation | Completed |
-| Stage 5 | CI/CD, Cross-Browser and Docker | Completed |
-| Stage 6 | Advanced Reporting and Analytics | Completed |
-| Stage 7 | Advanced CI/CD and DevOps Integration | Planned |
-| Stage 8 | Further Framework Enhancements | Planned |
+| Stage   | Description                           | Status    |
+| ------- | ------------------------------------- | --------- |
+| Stage 1 | Framework Foundation                  | Completed |
+| Stage 2 | Page Object Model and Fixtures        | Completed |
+| Stage 3 | Utilities and Test Data Management    | Completed |
+| Stage 4 | Advanced API Automation               | Completed |
+| Stage 5 | CI/CD, Cross-Browser and Docker       | Completed |
+| Stage 6 | Advanced Reporting and Analytics      | Completed |
+| Stage 7 | Advanced CI/CD and DevOps Integration | Planned   |
+| Stage 8 | Further Framework Enhancements        | Planned   |
 
 ### Planned Enhancements
 
