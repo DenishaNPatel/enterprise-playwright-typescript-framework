@@ -139,18 +139,25 @@ jobs:
           - webkit
 
     env:
-      ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }}
+     ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }}
 
-      QA_BASE_URL: ${{ vars.QA_BASE_URL }}
-      STAGING_BASE_URL: ${{ vars.STAGING_BASE_URL }}
-      PRODUCTION_BASE_URL: ${{ vars.PRODUCTION_BASE_URL }}
+     QA_BASE_URL: ${{ vars.QA_BASE_URL }}
+     STAGING_BASE_URL: ${{ vars.STAGING_BASE_URL }}
+     PRODUCTION_BASE_URL: ${{ vars.PRODUCTION_BASE_URL }}
 
-      TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
-      TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+     QA_API_BASE_URL: ${{ vars.QA_API_BASE_URL }}
+     STAGING_API_BASE_URL: ${{ vars.STAGING_API_BASE_URL }}
+     PRODUCTION_API_BASE_URL: ${{ vars.PRODUCTION_API_BASE_URL }}
 
-      ALLOW_PRODUCTION_TESTS: ${{ github.event_name == 'workflow_dispatch' && inputs.environment == 'production' && github.ref == 'refs/heads/main' && 'true' || 'false' }}
+     API_BASE_URL: ${{ vars.API_BASE_URL }}
 
-      CI: 'true'
+     TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
+     TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+     API_TOKEN: ${{ secrets.API_TOKEN }}
+
+     ALLOW_PRODUCTION_TESTS: ${{ github.event_name == 'workflow_dispatch' && inputs.environment == 'production' && github.ref == 'refs/heads/main' && 'true' || 'false' }}
+
+     CI: 'true'
 
     steps:
       - name: Checkout repository

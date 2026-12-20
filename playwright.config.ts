@@ -10,6 +10,10 @@ const isCI = process.env.CI === 'true';
 export default defineConfig({
   testDir: './tests',
 
+  // Production can execute only explicitly tagged read-only tests.
+  grep: configManager.get('environment') === 'production'
+      ? /@read-only/
+      : undefined,  
   // Allow independent tests to run concurrently.
   fullyParallel: true,
 

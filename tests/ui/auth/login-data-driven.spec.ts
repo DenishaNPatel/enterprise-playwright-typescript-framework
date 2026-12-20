@@ -1,4 +1,3 @@
-
 import { test, expect } from '../../../src/fixtures/testFixtures';
 
 import { TestDataManager } from '../../../src/utils/TestDataManager';
@@ -12,7 +11,9 @@ const loginData = testDataManager.load(
     loginDataSchema
 );
 
-test.describe('Data-driven login tests', () => {
+test.describe('Data-driven login tests', {
+    tag: ['@regression']
+}, () => {
 
     for (const data of loginData) {
 
