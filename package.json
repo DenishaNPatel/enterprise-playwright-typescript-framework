@@ -47,7 +47,8 @@
         "lint": "eslint .",
         "lint:fix": "eslint . --fix",
         "format": "prettier --write .",
-        "format:check": "prettier --check ."
+        "format:check": "prettier --check .",
+        "prepare": "husky"
     },
     "keywords": [],
     "author": "",
@@ -62,10 +63,21 @@
         "eslint-config-prettier": "^10.2.0",
         "eslint-plugin-playwright": "^2.12.3",
         "globals": "^17.15.0",
+        "husky": "^9.1.7",
+        "lint-staged": "^17.7.1",
         "prettier": "^3.10.3",
         "tsx": "^4.23.16",
         "typescript": "^5.9.3",
         "typescript-eslint": "^8.76.0"
+    },
+    "lint-staged": {
+        "*.{js,mjs,cjs,ts,tsx}": [
+            "eslint --fix",
+            "prettier --write"
+        ],
+        "*.{json,yml,yaml,md,mdx,css,scss,html}": [
+            "prettier --write"
+        ]
     },
     "dependencies": {
         "ajv": "^8.20.0",
