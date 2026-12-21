@@ -1,0 +1,6 @@
+
+scenario,name,email,role,expectedStatus
+Valid user payload,Data Driven User,data-driven@example.com,admin,201
+Missing name,,missing-name@example.com,admin,400
+Missing email,Missing Email User,,admin,400
+Missing role,Missing Role User,missing-role@example.com,,400

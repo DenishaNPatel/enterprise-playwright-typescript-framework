@@ -1,0 +1,5 @@
+{
+    "environment": "staging",
+    "dataClassification": "synthetic",
+    "allowGeneratedTestData": true
+}

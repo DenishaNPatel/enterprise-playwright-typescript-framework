@@ -1,0 +1,56 @@
+name: Framework Quality Gate
+
+on:
+    push:
+        branches: [main, develop]
+    pull_request:
+        branches: [main, develop]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    quality-gate:
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Create CI environment
+              shell: bash
+              run: cp .env.example .env
+
+            - name: Run framework health checks
+              run: npm run quality:health
+
+            - name: TypeScript validation
+              run: npm run typecheck
+
+            - name: ESLint validation
+              run: npm run lint
+
+            - name: Formatting validation
+              run: npm run format:check
+
+            - name: Run quality self-tests
+              run: npm run test:quality
+
+            - name: Upload quality report
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: framework-quality-report
+                  path: test-results/quality/
+                  if-no-files-found: warn

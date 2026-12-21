@@ -1,0 +1,5 @@
+{
+    "environment": "qa",
+    "dataClassification": "synthetic",
+    "allowGeneratedTestData": true
+}

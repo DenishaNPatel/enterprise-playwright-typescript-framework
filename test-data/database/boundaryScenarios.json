@@ -1,0 +1,22 @@
+[
+    {
+        "scenario": "Minimum allowed name length",
+        "name": "A",
+        "expectedResult": "success"
+    },
+    {
+        "scenario": "Maximum allowed name length",
+        "name": "ABCDEFGHIJKLMNOPQRST",
+        "expectedResult": "success"
+    },
+    {
+        "scenario": "Name exceeds maximum length",
+        "name": "ABCDEFGHIJKLMNOPQRSTU",
+        "expectedResult": "failure"
+    },
+    {
+        "scenario": "Empty name",
+        "name": "",
+        "expectedResult": "failure"
+    }
+]

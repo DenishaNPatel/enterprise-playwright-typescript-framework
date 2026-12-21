@@ -1,0 +1,5 @@
+{
+    "environment": "production",
+    "dataClassification": "read-only",
+    "allowGeneratedTestData": false
+}

@@ -1,0 +1,12 @@
+[
+    {
+        "name": "Seed QA Administrator",
+        "email": "seed-admin@example.test",
+        "role": "admin"
+    },
+    {
+        "name": "Seed QA Tester",
+        "email": "seed-tester@example.test",
+        "role": "tester"
+    }
+]

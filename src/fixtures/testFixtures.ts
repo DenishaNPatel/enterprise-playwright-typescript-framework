@@ -15,6 +15,27 @@ import { CommentsApi } from '../api/endpoints/CommentsApi';
 import { TokenManager } from '../api/auth/TokenManager';
 import { EnvironmentTokenProvider } from '../api/auth/TokenProvider';
 
+import { LocalDatabaseApiServer } from '../database/api/LocalDatabaseApiServer';
+
+import { DatabaseUsersPage } from '../pages/DatabaseUsersPage';
+import { LocalDatabaseUiServer } from '../database/ui/LocalDatabaseUiServer';
+
+import { TestDataFactory } from '../utils/test-data/TestDataFactory';
+import { TestDataLifecycleManager } from '../utils/test-data/TestDataLifecycleManager';
+import { SeedDataManager } from '../utils/test-data/SeedDataManager';
+
+import { ExecutionContextFactory, ResourceIsolationManager } from '../execution';
+import type { ExecutionContext } from '../execution';
+
+import {
+    DatabaseConfigManager,
+    DatabaseConnection,
+    DatabaseValidator,
+    QueryExecutor,
+    TransactionManager,
+    SQLiteClient,
+} from '../database';
+
 type TestFixtures = {
     loginPage: LoginPage;
     productsPage: ProductsPage;
@@ -25,6 +46,22 @@ type TestFixtures = {
     postsApi: PostsApi;
     usersApi: UsersApi;
     commentsApi: CommentsApi;
+
+    database: SQLiteClient;
+    queryExecutor: QueryExecutor;
+    databaseValidator: DatabaseValidator;
+    transactionManager: TransactionManager;
+    localApiServer: { baseUrl: string };
+
+    databaseUsersPage: DatabaseUsersPage;
+    localUiServer: { baseUrl: string };
+
+    testDataFactory: TestDataFactory;
+    testDataLifecycle: TestDataLifecycleManager;
+    seedDataManager: SeedDataManager;
+
+    executionContext: ExecutionContext;
+    resourceIsolation: ResourceIsolationManager;
 };
 
 export const test = base.extend<TestFixtures>({
@@ -64,6 +101,112 @@ export const test = base.extend<TestFixtures>({
 
     commentsApi: async ({ apiClient }, use) => {
         await use(new CommentsApi(apiClient));
+    },
+
+    database: async ({ resourceIsolation }, use) => {
+        const config = DatabaseConfigManager.getConfig();
+
+        if (!config.enabled) {
+            throw new Error('Database integration is disabled.');
+        }
+
+        const databasePath = resourceIsolation.getResourcePath('test.sqlite');
+
+        const client = DatabaseConnection.create(databasePath);
+
+        try {
+            await use(client);
+        } finally {
+            client.close();
+        }
+    },
+
+    queryExecutor: async ({ database }, use) => {
+        await use(new QueryExecutor(database));
+    },
+
+    databaseValidator: async ({ database }, use) => {
+        await use(new DatabaseValidator(database));
+    },
+
+    transactionManager: async ({ database }, use) => {
+        await use(new TransactionManager(database));
+    },
+
+    localApiServer: async ({ database }, use) => {
+        const server = new LocalDatabaseApiServer(database);
+        const baseUrl = await server.start();
+
+        try {
+            await use({ baseUrl });
+        } finally {
+            await server.stop();
+        }
+    },
+
+    localUiServer: async ({ localApiServer }, use) => {
+        const server = new LocalDatabaseUiServer(localApiServer.baseUrl);
+        const baseUrl = await server.start();
+
+        try {
+            await use({ baseUrl });
+        } finally {
+            await server.stop();
+        }
+    },
+
+    databaseUsersPage: async ({ page, localUiServer }, use) => {
+        await use(new DatabaseUsersPage(page, localUiServer.baseUrl));
+    },
+
+    testDataFactory: async ({ browserName }, use) => {
+        void browserName;
+        await use(new TestDataFactory());
+    },
+
+    testDataLifecycle: async ({ browserName }, use) => {
+        void browserName;
+
+        const lifecycle = new TestDataLifecycleManager();
+
+        try {
+            await use(lifecycle);
+        } finally {
+            await lifecycle.cleanup();
+        }
+    },
+
+    seedDataManager: async ({ database }, use) => {
+        const manager = new SeedDataManager(database, configManager.get('environment'));
+
+        await use(manager);
+    },
+
+    executionContext: async ({ browserName }, use, testInfo) => {
+        const context = ExecutionContextFactory.create(
+            `${testInfo.project.name}-${browserName}`,
+            testInfo.workerIndex,
+            testInfo.parallelIndex,
+            testInfo.testId,
+            testInfo.retry,
+        );
+
+        await use(context);
+    },
+
+    resourceIsolation: async ({ executionContext }, use) => {
+        const manager = new ResourceIsolationManager(
+            './test-results/isolated-resources',
+            executionContext,
+        );
+
+        manager.createDirectory();
+
+        try {
+            await use(manager);
+        } finally {
+            manager.cleanup();
+        }
     },
 });
 
