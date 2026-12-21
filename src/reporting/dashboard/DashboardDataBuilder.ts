@@ -1,3 +1,5 @@
+import path from 'node:path';
+
 import type {
     DashboardData,
     DashboardFailureData,
@@ -50,26 +52,11 @@ export class DashboardDataBuilder {
         const { summary, analytics } = report;
 
         return [
-            {
-                label: 'Total Tests',
-                value: summary.totalTests,
-            },
-            {
-                label: 'Passed',
-                value: summary.passed,
-            },
-            {
-                label: 'Failed',
-                value: summary.failed,
-            },
-            {
-                label: 'Skipped',
-                value: summary.skipped,
-            },
-            {
-                label: 'Flaky',
-                value: summary.flaky,
-            },
+            { label: 'Total Tests', value: summary.totalTests },
+            { label: 'Passed', value: summary.passed },
+            { label: 'Failed', value: summary.failed },
+            { label: 'Skipped', value: summary.skipped },
+            { label: 'Flaky', value: summary.flaky },
             {
                 label: 'Pass Rate',
                 value: analytics.passRate,
@@ -80,10 +67,7 @@ export class DashboardDataBuilder {
                 value: analytics.failureRate,
                 percentage: analytics.failureRate,
             },
-            {
-                label: 'Total Retries',
-                value: analytics.totalRetries,
-            },
+            { label: 'Total Retries', value: analytics.totalRetries },
         ];
     }
 
@@ -124,10 +108,30 @@ export class DashboardDataBuilder {
     private buildSlowestTests(report: ExecutionReport): DashboardSlowTest[] {
         return report.analytics.slowestTests.map((test) => ({
             title: test.title,
-            file: test.file,
+            file: this.sanitizeFilePath(test.file),
             project: test.project,
             durationMs: test.durationMs,
         }));
+    }
+
+    /**
+     * Converts test file paths into safe repository-relative paths.
+     * Paths outside the current working directory are not exposed.
+     */
+    private sanitizeFilePath(filePath: string): string {
+        const absolutePath = path.resolve(filePath);
+        const relativePath = path.relative(process.cwd(), absolutePath);
+
+        if (
+            relativePath === '' ||
+            relativePath === '..' ||
+            relativePath.startsWith(`..${path.sep}`) ||
+            path.isAbsolute(relativePath)
+        ) {
+            return path.basename(filePath);
+        }
+
+        return relativePath.split(path.sep).join('/');
     }
 }
 

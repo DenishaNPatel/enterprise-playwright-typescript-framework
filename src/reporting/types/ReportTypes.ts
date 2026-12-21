@@ -391,6 +391,14 @@ export interface HistoricalAnalyticsSummary {
     executionDurationTrend: ExecutionDurationTrend[];
 }
 
+export type PublicPassRateTrend = Omit<PassRateTrend, 'runId'>;
+
+export type PublicFailureTrend = Omit<FailureTrend, 'runId'>;
+
+export type PublicFlakyTestTrend = Omit<FlakyTestTrend, 'runId'>;
+
+export type PublicExecutionDurationTrend = Omit<ExecutionDurationTrend, 'runId'>;
+
 export interface HistoricalDashboardData {
     totalRuns: number;
     averagePassRate: number;
@@ -398,10 +406,9 @@ export interface HistoricalDashboardData {
     averageFlakyRate: number;
     averageExecutionDurationMs: number;
 
-    passRateTrend: PassRateTrend[];
-    failureTrend: FailureTrend[];
-    flakyTestTrend: FlakyTestTrend[];
-    executionDurationTrend: ExecutionDurationTrend[];
-
+    passRateTrend: PublicPassRateTrend[];
+    failureTrend: PublicFailureTrend[];
+    flakyTestTrend: PublicFlakyTestTrend[];
+    executionDurationTrend: PublicExecutionDurationTrend[];
     generatedAt: string;
 }

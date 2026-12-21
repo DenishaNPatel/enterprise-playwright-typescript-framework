@@ -48,7 +48,9 @@
         "lint:fix": "eslint . --fix",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
-        "prepare": "husky"
+        "prepare": "husky",
+        "pages:prepare": "tsx scripts/prepare-pages-site.ts",
+        "pages:build": "tsx scripts/build-public-dashboards.ts"
     },
     "keywords": [],
     "author": "",

@@ -49,3 +49,8 @@ Thumbs.db
 *.tmp
 *.temp
 *.bak
+
+# GitHub Pages deployment staging output
+/site/
+/incoming-metrics/
+/public-history/

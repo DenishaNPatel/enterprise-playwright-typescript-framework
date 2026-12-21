@@ -17,6 +17,8 @@ import { TestEvidenceManager } from '../evidence/TestEvidenceManager';
 
 import { historicalAnalytics } from '../analytics/HistoricalAnalytics';
 
+import { PublicMetricsWriter } from '../analytics/PublicMetrics';
+
 import type {
     ExecutionReport,
     ExecutionSummary,
@@ -30,6 +32,7 @@ export default class CustomReporter implements Reporter {
     private readonly executionMetrics = new ExecutionMetrics();
     private readonly failureAnalyzer = new FailureAnalyzer();
     private readonly evidenceManager = new TestEvidenceManager();
+    private readonly publicMetricsWriter = new PublicMetricsWriter();
 
     private suite?: Suite;
     private startTime?: Date;
@@ -177,6 +180,19 @@ export default class CustomReporter implements Reporter {
 
         // Generate JSON execution report.
         await this.reportManager.generateReport(report);
+
+        // Write an aggregate-only record for the public dashboard.
+        // The writer does nothing during local runs without GITHUB_RUN_ID.
+        try {
+            const publicMetricsPath = await this.publicMetricsWriter.write(report);
+
+            if (publicMetricsPath) {
+                console.log(`[Public Metrics] Sanitized metrics saved: ${publicMetricsPath}`);
+            }
+        } catch (error) {
+            console.error('[Public Metrics] Failed to write sanitized metrics:', error);
+            throw error;
+        }
 
         // Log execution summary.
         this.printSummary(summary);

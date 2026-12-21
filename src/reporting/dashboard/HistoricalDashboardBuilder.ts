@@ -13,14 +13,15 @@ export class HistoricalDashboardBuilder {
 
             averageExecutionDurationMs: analytics.averageExecutionDurationMs,
 
-            passRateTrend: analytics.passRateTrend,
+            passRateTrend: analytics.passRateTrend.map(({ runId: _runId, ...trend }) => trend),
 
-            failureTrend: analytics.failureTrend,
+            failureTrend: analytics.failureTrend.map(({ runId: _runId, ...trend }) => trend),
 
-            flakyTestTrend: analytics.flakyTestTrend,
+            flakyTestTrend: analytics.flakyTestTrend.map(({ runId: _runId, ...trend }) => trend),
 
-            executionDurationTrend: analytics.executionDurationTrend,
-
+            executionDurationTrend: analytics.executionDurationTrend.map(
+                ({ runId: _runId, ...trend }) => trend,
+            ),
             generatedAt: new Date().toISOString(),
         };
     }

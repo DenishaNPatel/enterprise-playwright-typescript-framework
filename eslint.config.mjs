@@ -15,6 +15,13 @@ export default tseslint.config(
             'reports/**',
             'artifacts/**',
             'blob-report/**',
+
+            'site/**',
+            'incoming-metrics/**',
+            'public-history/**',
+            'reports/**',
+            'test-results/**',
+            'playwright-report/**',
         ],
     },
 
@@ -64,6 +71,22 @@ export default tseslint.config(
     },
 
     {
+        files: ['src/reporting/dashboard/assets/**/*.js'],
+        languageOptions: {
+            globals: {
+                window: 'readonly',
+                document: 'readonly',
+                Chart: 'readonly',
+                fetch: 'readonly',
+                console: 'readonly',
+            },
+        },
+        rules: {
+            'no-console': 'off',
+        },
+    },
+
+    {
         ...playwright.configs['flat/recommended'],
         files: ['tests/**/*.ts'],
         rules: {
@@ -74,5 +97,26 @@ export default tseslint.config(
             'playwright/expect-expect': 'error',
         },
     },
+
+    {
+        files: ['src/reporting/reporters/CustomReporter.ts'],
+        rules: {
+            'no-console': 'off',
+        },
+    },
     prettierConfig,
+
+    {
+        files: [
+            'scripts/build-public-dashboards.ts',
+            'scripts/generate-dashboard.ts',
+            'scripts/generate-historical-dashboard.ts',
+            'scripts/prepare-pages-site.ts',
+            'scripts/serve-dashboard.js',
+            'scripts/serve-historical-dashboard.js',
+        ],
+        rules: {
+            'no-console': 'off',
+        },
+    },
 );

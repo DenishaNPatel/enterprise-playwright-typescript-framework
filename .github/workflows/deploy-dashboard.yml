@@ -1,0 +1,123 @@
+name: Deploy Test Dashboards
+
+on:
+    workflow_run:
+        workflows: ['Enterprise Playwright Automation']
+        types:
+            - completed
+        branches:
+            - main
+
+permissions:
+    contents: read
+
+concurrency:
+    group: github-pages-dashboard
+    cancel-in-progress: false
+
+jobs:
+    deploy:
+        if: >-
+            github.event.workflow_run.conclusion == 'success' &&
+            github.event.workflow_run.head_branch == 'main' &&
+            github.event.workflow_run.event == 'push'
+
+        runs-on: ubuntu-latest
+
+        permissions:
+            actions: read
+            contents: write
+            pages: write
+            id-token: write
+
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+
+        steps:
+            - name: Checkout trusted main branch revision
+              uses: actions/checkout@v4
+              with:
+                  ref: ${{ github.event.workflow_run.head_sha }}
+                  fetch-depth: 0
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: npm
+                  cache-dependency-path: package-lock.json
+
+            - name: Download sanitized metrics from completed workflow
+              uses: actions/download-artifact@v4
+              with:
+                  github-token: ${{ secrets.GITHUB_TOKEN }}
+                  run-id: ${{ github.event.workflow_run.id }}
+                  pattern: public-metrics-*
+                  path: incoming-metrics
+                  merge-multiple: true
+
+            - name: Restore previous sanitized history
+              shell: bash
+              run: |
+                  mkdir -p public-history
+
+                  if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+                    git fetch origin refs/heads/gh-pages:refs/remotes/origin/gh-pages
+
+                    if git show origin/gh-pages:public-history.json > public-history/history.json 2>/dev/null; then
+                      echo "Previous public history restored."
+                    else
+                      echo '{"schemaVersion":1,"generatedAt":"","records":[]}' > public-history/history.json
+                    fi
+                  else
+                    echo '{"schemaVersion":1,"generatedAt":"","records":[]}' > public-history/history.json
+                    echo "No previous history branch found. Starting history."
+                  fi
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Build sanitized public dashboards
+              run: npm run pages:build
+
+            - name: Persist sanitized history
+              shell: bash
+              run: |
+                  set -euo pipefail
+
+                  git init -b gh-pages ../history-store
+                  git -C ../history-store remote add origin "$(git remote get-url origin)"
+
+                  if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+                    git -C ../history-store fetch --depth=1 origin gh-pages
+                    git -C ../history-store reset --hard FETCH_HEAD
+                  fi
+
+                  cp site/public-history.json ../history-store/public-history.json
+
+                  git -C ../history-store config user.name "github-actions[bot]"
+                  git -C ../history-store config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git -C ../history-store add public-history.json
+
+                  if ! git -C ../history-store diff --cached --quiet; then
+                    git -C ../history-store commit -m "chore: update sanitized dashboard history"
+                    git -C ../history-store push \
+                   "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+                    gh-pages
+                  fi
+
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Configure GitHub Pages
+              uses: actions/configure-pages@v5
+
+            - name: Upload Pages artifact
+              uses: actions/upload-pages-artifact@v3
+              with:
+                  path: site
+
+            - name: Deploy to GitHub Pages
+              id: deployment
+              uses: actions/deploy-pages@v4

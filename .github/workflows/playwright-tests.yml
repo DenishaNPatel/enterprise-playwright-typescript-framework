@@ -126,6 +126,7 @@ jobs:
             name: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }}
 
         env:
+            PUBLIC_METRICS_JOB: api
             ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }}
 
             QA_BASE_URL: ${{ vars.QA_BASE_URL }}
@@ -164,7 +165,7 @@ jobs:
               run: npm run test:api
 
             - name: Upload API test results
-              if: always()
+              if: ${{ always() && github.event.repository.private == true }}
               uses: actions/upload-artifact@v4
               with:
                   name: api-test-results
@@ -173,6 +174,15 @@ jobs:
                       playwright-report/
                   if-no-files-found: ignore
                   retention-days: 14
+
+            - name: Upload sanitized public metrics
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: public-metrics-api
+                  path: reports/public-metrics/*.json
+                  if-no-files-found: ignore
+                  retention-days: 7
 
     # ==========================================
     # JOB 3: UI BROWSER MATRIX
@@ -196,6 +206,7 @@ jobs:
                     - webkit
 
         env:
+            PUBLIC_METRICS_JOB: ui-${{ matrix.browser }}
             ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }}
 
             QA_BASE_URL: ${{ vars.QA_BASE_URL }}
@@ -237,7 +248,7 @@ jobs:
               run: npx playwright test tests/ui --project=${{ matrix.browser }}
 
             - name: Upload browser test results
-              if: always()
+              if: ${{ always() && github.event.repository.private == true }}
               uses: actions/upload-artifact@v4
               with:
                   name: ui-results-${{ matrix.browser }}
@@ -246,6 +257,15 @@ jobs:
                       playwright-report/
                   if-no-files-found: ignore
                   retention-days: 14
+
+            - name: Upload sanitized public metrics
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: public-metrics-ui-${{ matrix.browser }}
+                  path: reports/public-metrics/*.json
+                  if-no-files-found: ignore
+                  retention-days: 7
 
     # ==========================================
     # JOB 4: API + UI INTEGRATION TESTS
@@ -262,6 +282,7 @@ jobs:
             name: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }}
 
         env:
+            PUBLIC_METRICS_JOB: integration
             ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }}
 
             QA_BASE_URL: ${{ vars.QA_BASE_URL }}
@@ -311,3 +332,12 @@ jobs:
                       playwright-report/
                   if-no-files-found: ignore
                   retention-days: 14
+
+            - name: Upload sanitized public metrics
+              if: ${{ always() && github.event.repository.private == true }}
+              uses: actions/upload-artifact@v4
+              with:
+                  name: public-metrics-integration
+                  path: reports/public-metrics/*.json
+                  if-no-files-found: ignore
+                  retention-days: 7
