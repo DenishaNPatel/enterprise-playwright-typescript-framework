@@ -323,7 +323,7 @@ jobs:
               run: npx playwright test tests/integration --project=chromium
 
             - name: Upload integration results
-              if: always()
+              if: ${{ always() && github.event.repository.private == true }}
               uses: actions/upload-artifact@v4
               with:
                   name: integration-test-results
@@ -334,7 +334,7 @@ jobs:
                   retention-days: 14
 
             - name: Upload sanitized public metrics
-              if: ${{ always() && github.event.repository.private == true }}
+              if: always()
               uses: actions/upload-artifact@v4
               with:
                   name: public-metrics-integration
