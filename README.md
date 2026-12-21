@@ -958,6 +958,72 @@ faster investigation and root-cause analysis.
 
 ---
 
+---
+
+## Stage 7 — CI/CD and DevOps Integration
+
+### Implementation Overview
+
+Stage 7 enhances the framework with automated CI/CD execution,
+cross-browser testing, reporting, historical analytics, and
+public dashboard deployment.
+
+### Implemented Capabilities
+
+- GitHub Actions CI/CD integration
+- Environment-based test execution
+- API automation execution
+- Cross-browser UI automation
+- Integration test execution
+- Automated reporting and failure analysis
+- Diagnostic evidence management
+- Historical execution analytics
+- Public metrics sanitization
+- Automated GitHub Pages dashboard deployment
+
+### Reporting Architecture
+
+The framework maintains two reporting layers:
+
+- **Local reporting:** Detailed execution results and diagnostic evidence.
+- **Public reporting:** Sanitized aggregate execution metrics.
+
+### Dashboard Architecture
+
+The automated dashboard pipeline supports:
+
+- Current execution dashboards
+- Historical execution dashboards
+- Cross-browser execution statistics
+- Pass-rate trends
+- Failure trends
+- Execution duration trends
+- Historical record deduplication
+- Historical data retention
+
+### Documentation
+
+| Document                                                   | Description                                                |
+| ---------------------------------------------------------- | ---------------------------------------------------------- |
+| [Reporting Architecture](docs/reporting-architecture.md)   | Reporting components, design principles, and data flow     |
+| [Dashboard Deployment](docs/ci-cd/dashboard-deployment.md) | Deployment workflow, historical management, and validation |
+
+### CI/CD Workflow
+
+```mermaid
+flowchart LR
+    A[Git Push] --> B[GitHub Actions]
+    B --> C[Automated Tests]
+    C --> D[Sanitized Metrics]
+    D --> E[Dashboard Deployment]
+    E --> F[Historical Analytics]
+    F --> G[GitHub Pages]
+```
+
+### Stage 7 Status
+
+Implementation completed. Final validation and repository publication are pending.
+
 ## Framework Engineering Principles
 
 - Single responsibility
