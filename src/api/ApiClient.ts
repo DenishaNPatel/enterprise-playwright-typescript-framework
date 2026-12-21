@@ -3,15 +3,24 @@ import { APIRequestContext, APIResponse } from '@playwright/test';
 import { ApiRequestSpec } from './types/ApiRequestSpec';
 import { ApiResponse } from './ApiResponse';
 import { TokenManager } from './auth/TokenManager';
+import { EnvironmentGuard } from '../config/EnvironmentGuard';
 
+type WriteOperationGuard = () => void;
 export class ApiClient {
     constructor(
         private readonly requestContext: APIRequestContext,
         private readonly baseUrl: string,
         private readonly tokenManager?: TokenManager,
+        private readonly validateWriteOperation: WriteOperationGuard = () =>
+            EnvironmentGuard.validateWriteOperation(),
     ) {}
 
     async request<T = unknown>(spec: ApiRequestSpec): Promise<ApiResponse<T>> {
+        const method = spec.method.toUpperCase();
+
+        if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+            this.validateWriteOperation();
+        }
         const headers: Record<string, string> = {
             ...spec.headers,
         };

@@ -53,7 +53,7 @@ class ConfigManager {
         const raw = result.data;
 
         const environmentUrls = {
-            qa: raw.QA_BASE_URL ?? raw.BASE_URL,
+            qa: raw.QA_BASE_URL || raw.BASE_URL,
             staging: raw.STAGING_BASE_URL,
             production: raw.PRODUCTION_BASE_URL,
         };
@@ -73,7 +73,7 @@ class ConfigManager {
         }
 
         const environmentApiUrls = {
-            qa: raw.QA_API_BASE_URL ?? raw.API_BASE_URL,
+            qa: raw.QA_API_BASE_URL || raw.API_BASE_URL,
             staging: raw.STAGING_API_BASE_URL,
             production: raw.PRODUCTION_API_BASE_URL,
         };

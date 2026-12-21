@@ -1,20 +1,16 @@
 import { configManager } from './ConfigManager';
 
+type Environment = 'qa' | 'staging' | 'production';
+
 export class EnvironmentGuard {
-    static isProduction(): boolean {
-        return configManager.get('environment') === 'production';
+    static isProduction(environment: Environment = configManager.get('environment')): boolean {
+        return environment === 'production';
     }
 
-    static validateExecution(): void {
-        if (this.isProduction() && !configManager.get('allowProductionTests')) {
-            throw new Error(
-                'Production test execution is blocked. ' + 'Explicit authorization is required.',
-            );
-        }
-    }
-
-    static validateWriteOperation(): void {
-        if (this.isProduction()) {
+    static validateWriteOperation(
+        environment: Environment = configManager.get('environment'),
+    ): void {
+        if (this.isProduction(environment)) {
             throw new Error('Write operations are prohibited in production.');
         }
     }

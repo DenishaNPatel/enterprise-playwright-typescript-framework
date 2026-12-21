@@ -35,9 +35,6 @@ export default class CustomReporter implements Reporter {
     private startTime?: Date;
 
     private readonly testRecords: TestExecutionRecord[] = [];
-    constructor() {
-        this.reportManager = new ReportManager();
-    }
 
     /**
      * Called once before test execution starts.
