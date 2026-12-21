@@ -78,7 +78,10 @@ enterprise-playwright-typescript-framework/
 │   └── Dockerfile
 │
 ├── docs/
-│   └── images/
+│   ├── ci-cd/
+│   ├── images/
+│   ├── environment-configuration.md
+│   └── test-coverage-and-traceability.md
 │
 ├── scripts/
 │   ├── generate-dashboard.ts
@@ -678,6 +681,12 @@ Production execution is protected through:
 
 See [Environment Configuration](docs/environment-configuration.md)
 for setup and execution instructions.
+
+### Test Coverage and Traceability
+
+See [Test Coverage and Traceability](docs/test-coverage-and-traceability.md)
+for the automated test inventory, test objective mapping, annotation conventions
+and execution classification.
 
 ### CI/CD Engineering Practices
 

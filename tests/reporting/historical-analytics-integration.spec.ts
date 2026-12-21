@@ -10,133 +10,143 @@ import { HistoricalDashboardBuilder } from '../../src/reporting/dashboard/Histor
 
 import type { ExecutionReport } from '../../src/reporting/types/ReportTypes';
 
-test.describe('Historical Analytics Integration', () => {
-    let tempDirectory: string;
-    let historicalAnalytics: HistoricalAnalytics;
+test.describe(
+    'Historical Analytics Integration',
+    {
+        annotation: [
+            { type: 'requirement', description: 'TO-REPORT-006' },
+            { type: 'feature', description: 'Historical Reporting' },
+            { type: 'priority', description: 'Medium' },
+        ],
+    },
+    () => {
+        let tempDirectory: string;
+        let historicalAnalytics: HistoricalAnalytics;
 
-    const createExecutionReport = (
-        passRate: number,
-        failureRate: number,
-        flakyRate: number,
-        durationMs: number,
-    ): ExecutionReport => ({
-        framework: 'Enterprise Playwright Framework',
-        reportVersion: '1.0',
-        startTime: '2026-12-18T09:00:00.000Z',
-        endTime: new Date().toISOString(),
-        durationMs,
-        overallStatus: 'passed',
+        const createExecutionReport = (
+            passRate: number,
+            failureRate: number,
+            flakyRate: number,
+            durationMs: number,
+        ): ExecutionReport => ({
+            framework: 'Enterprise Playwright Framework',
+            reportVersion: '1.0',
+            startTime: '2026-12-18T09:00:00.000Z',
+            endTime: new Date().toISOString(),
+            durationMs,
+            overallStatus: 'passed',
 
-        summary: {
-            totalTests: 10,
-            passed: 9,
-            failed: 1,
-            skipped: 0,
-            flaky: flakyRate > 0 ? 1 : 0,
-            interrupted: 0,
-            totalAttempts: 10 + (flakyRate > 0 ? 1 : 0),
-            totalRetries: flakyRate > 0 ? 1 : 0,
-        },
-
-        analytics: {
-            passRate,
-            failureRate,
-            flakyRate,
-            averageTestDurationMs: durationMs / 10,
-            totalTestExecutionDurationMs: durationMs,
-            totalRetries: flakyRate > 0 ? 1 : 0,
-
-            statusDistribution: {
+            summary: {
+                totalTests: 10,
                 passed: 9,
                 failed: 1,
                 skipped: 0,
                 flaky: flakyRate > 0 ? 1 : 0,
                 interrupted: 0,
+                totalAttempts: 10 + (flakyRate > 0 ? 1 : 0),
+                totalRetries: flakyRate > 0 ? 1 : 0,
             },
 
-            projectMetrics: [],
-            slowestTests: [],
-        },
+            analytics: {
+                passRate,
+                failureRate,
+                flakyRate,
+                averageTestDurationMs: durationMs / 10,
+                totalTestExecutionDurationMs: durationMs,
+                totalRetries: flakyRate > 0 ? 1 : 0,
 
-        tests: [],
-    });
+                statusDistribution: {
+                    passed: 9,
+                    failed: 1,
+                    skipped: 0,
+                    flaky: flakyRate > 0 ? 1 : 0,
+                    interrupted: 0,
+                },
 
-    test.beforeEach(async () => {
-        tempDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'historical-integration-'));
+                projectMetrics: [],
+                slowestTests: [],
+            },
 
-        historicalAnalytics = new HistoricalAnalytics(tempDirectory);
-    });
-
-    test.afterEach(async () => {
-        await fs.rm(tempDirectory, {
-            recursive: true,
-            force: true,
+            tests: [],
         });
-    });
 
-    test('should store multiple runs and build historical dashboard data', async () => {
-        const reports = [
-            createExecutionReport(90, 10, 0, 120000),
-            createExecutionReport(95, 5, 0, 110000),
-            createExecutionReport(85, 10, 5, 130000),
-        ];
+        test.beforeEach(async () => {
+            tempDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'historical-integration-'));
 
-        for (const report of reports) {
-            await historicalAnalytics.recordExecution(report);
-        }
+            historicalAnalytics = new HistoricalAnalytics(tempDirectory);
+        });
 
-        // Verify historical storage.
-        const history = await historicalAnalytics.getExecutionHistory();
+        test.afterEach(async () => {
+            await fs.rm(tempDirectory, {
+                recursive: true,
+                force: true,
+            });
+        });
 
-        expect(history).toHaveLength(3);
+        test('should store multiple runs and build historical dashboard data', async () => {
+            const reports = [
+                createExecutionReport(90, 10, 0, 120000),
+                createExecutionReport(95, 5, 0, 110000),
+                createExecutionReport(85, 10, 5, 130000),
+            ];
 
-        expect(new Set(history.map((item) => item.runId)).size).toBe(3);
+            for (const report of reports) {
+                await historicalAnalytics.recordExecution(report);
+            }
 
-        // Verify historical analytics.
-        const analytics = await historicalAnalytics.generateHistoricalAnalytics();
+            // Verify historical storage.
+            const history = await historicalAnalytics.getExecutionHistory();
 
-        expect(analytics.totalRuns).toBe(3);
-        expect(analytics.averagePassRate).toBeCloseTo(90);
-        expect(analytics.averageFailureRate).toBeCloseTo(8.3333, 3);
-        expect(analytics.averageFlakyRate).toBeCloseTo(1.6667, 3);
-        expect(analytics.averageExecutionDurationMs).toBe(120000);
+            expect(history).toHaveLength(3);
 
-        // Verify dashboard data.
-        const dashboardBuilder = new HistoricalDashboardBuilder();
+            expect(new Set(history.map((item) => item.runId)).size).toBe(3);
 
-        const dashboardData = dashboardBuilder.build(analytics);
+            // Verify historical analytics.
+            const analytics = await historicalAnalytics.generateHistoricalAnalytics();
 
-        expect(dashboardData.totalRuns).toBe(3);
-        expect(dashboardData.passRateTrend).toHaveLength(3);
-        expect(dashboardData.failureTrend).toHaveLength(3);
-        expect(dashboardData.flakyTestTrend).toHaveLength(3);
-        expect(dashboardData.executionDurationTrend).toHaveLength(3);
+            expect(analytics.totalRuns).toBe(3);
+            expect(analytics.averagePassRate).toBeCloseTo(90);
+            expect(analytics.averageFailureRate).toBeCloseTo(8.3333, 3);
+            expect(analytics.averageFlakyRate).toBeCloseTo(1.6667, 3);
+            expect(analytics.averageExecutionDurationMs).toBe(120000);
 
-        expect(dashboardData.averagePassRate).toBeCloseTo(90);
-    });
+            // Verify dashboard data.
+            const dashboardBuilder = new HistoricalDashboardBuilder();
 
-    test('should preserve complete individual execution reports', async () => {
-        const report = createExecutionReport(90, 10, 0, 120000);
+            const dashboardData = dashboardBuilder.build(analytics);
 
-        const record = await historicalAnalytics.recordExecution(report);
+            expect(dashboardData.totalRuns).toBe(3);
+            expect(dashboardData.passRateTrend).toHaveLength(3);
+            expect(dashboardData.failureTrend).toHaveLength(3);
+            expect(dashboardData.flakyTestTrend).toHaveLength(3);
+            expect(dashboardData.executionDurationTrend).toHaveLength(3);
 
-        const savedReportPath = path.resolve(record.reportPath);
+            expect(dashboardData.averagePassRate).toBeCloseTo(90);
+        });
 
-        // The record path is relative to the process working directory.
-        // This test uses an isolated directory, so resolve the file directly.
-        const runsDirectory = path.join(tempDirectory, 'runs');
-        const savedFiles = await fs.readdir(runsDirectory);
+        test('should preserve complete individual execution reports', async () => {
+            const report = createExecutionReport(90, 10, 0, 120000);
 
-        expect(savedFiles).toContain(`${record.runId}.json`);
+            const record = await historicalAnalytics.recordExecution(report);
 
-        const savedReport = JSON.parse(
-            await fs.readFile(path.join(runsDirectory, `${record.runId}.json`), 'utf-8'),
-        );
+            const savedReportPath = path.resolve(record.reportPath);
 
-        expect(savedReport.runId).toBe(record.runId);
-        expect(savedReport.analytics.passRate).toBe(90);
-        expect(savedReport.summary.totalTests).toBe(10);
+            // The record path is relative to the process working directory.
+            // This test uses an isolated directory, so resolve the file directly.
+            const runsDirectory = path.join(tempDirectory, 'runs');
+            const savedFiles = await fs.readdir(runsDirectory);
 
-        expect(savedReportPath).toContain(record.runId);
-    });
-});
+            expect(savedFiles).toContain(`${record.runId}.json`);
+
+            const savedReport = JSON.parse(
+                await fs.readFile(path.join(runsDirectory, `${record.runId}.json`), 'utf-8'),
+            );
+
+            expect(savedReport.runId).toBe(record.runId);
+            expect(savedReport.analytics.passRate).toBe(90);
+            expect(savedReport.summary.totalTests).toBe(10);
+
+            expect(savedReportPath).toContain(record.runId);
+        });
+    },
+);

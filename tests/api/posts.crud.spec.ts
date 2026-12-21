@@ -14,6 +14,11 @@ test.describe('Posts API - CRUD operations', () => {
         'should create a post',
         {
             tag: ['@regression', '@write'],
+            annotation: [
+                { type: 'requirement', description: 'TO-API-002' },
+                { type: 'feature', description: 'Posts API' },
+                { type: 'priority', description: 'High' },
+            ],
         },
         async ({ postsApi }) => {
             const response = await postsApi.create(newPost);
@@ -31,6 +36,11 @@ test.describe('Posts API - CRUD operations', () => {
         'should retrieve a post',
         {
             tag: ['@smoke', '@read-only'],
+            annotation: [
+                { type: 'requirement', description: 'TO-API-001' },
+                { type: 'feature', description: 'Posts API' },
+                { type: 'priority', description: 'High' },
+            ],
         },
         async ({ postsApi }) => {
             const response = await postsApi.getById(1);
@@ -46,6 +56,11 @@ test.describe('Posts API - CRUD operations', () => {
         'should update a post',
         {
             tag: ['@regression', '@write'],
+            annotation: [
+                { type: 'requirement', description: 'TO-API-003' },
+                { type: 'feature', description: 'Posts API' },
+                { type: 'priority', description: 'Medium' },
+            ],
         },
         async ({ postsApi }) => {
             const updatePayload = {
@@ -69,6 +84,11 @@ test.describe('Posts API - CRUD operations', () => {
         'should partially update a post',
         {
             tag: ['@regression', '@write'],
+            annotation: [
+                { type: 'requirement', description: 'TO-API-004' },
+                { type: 'feature', description: 'Posts API' },
+                { type: 'priority', description: 'Medium' },
+            ],
         },
         async ({ postsApi }) => {
             const response = await postsApi.patch(1, {
@@ -84,6 +104,11 @@ test.describe('Posts API - CRUD operations', () => {
         'should delete a post',
         {
             tag: ['@regression', '@write'],
+            annotation: [
+                { type: 'requirement', description: 'TO-API-005' },
+                { type: 'feature', description: 'Posts API' },
+                { type: 'priority', description: 'Medium' },
+            ],
         },
         async ({ postsApi }) => {
             const response = await postsApi.delete(1);
