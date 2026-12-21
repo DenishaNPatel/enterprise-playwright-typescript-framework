@@ -110,14 +110,68 @@ jobs:
             - name: Validate environment configuration
               run: npm run validate:config
 
+        # ==========================================
+    # JOB 3: FRAMEWORK QUALITY GATES
     # ==========================================
-    # JOB 2: API TESTS
+
+    quality-gates:
+        name: Framework Quality Gates
+        runs-on: ubuntu-latest
+        needs: validate-config
+
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.environment != 'production' || github.ref == 'refs/heads/main' }}
+
+        environment:
+            name: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }}
+
+        env:
+            ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }}
+
+            QA_BASE_URL: ${{ vars.QA_BASE_URL }}
+            STAGING_BASE_URL: ${{ vars.STAGING_BASE_URL }}
+            PRODUCTION_BASE_URL: ${{ vars.PRODUCTION_BASE_URL }}
+
+            QA_API_BASE_URL: ${{ vars.QA_API_BASE_URL }}
+            STAGING_API_BASE_URL: ${{ vars.STAGING_API_BASE_URL }}
+            PRODUCTION_API_BASE_URL: ${{ vars.PRODUCTION_API_BASE_URL }}
+
+            API_BASE_URL: ${{ vars.API_BASE_URL }}
+
+            TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
+            TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+            API_TOKEN: ${{ secrets.API_TOKEN }}
+
+            ALLOW_PRODUCTION_TESTS: ${{ github.event_name == 'workflow_dispatch' && inputs.environment == 'production' && github.ref == 'refs/heads/main' && 'true' || 'false' }}
+
+            CI: 'true'
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: npm
+                  cache-dependency-path: package-lock.json
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Install Chromium
+              run: npx playwright install --with-deps chromium
+
+            - name: Run quality gates
+              run: npm run test:quality
+    # ==========================================
+    # JOB 4: API TESTS
     # ==========================================
 
     api-tests:
         name: API Automation Tests
         runs-on: ubuntu-latest
-        needs: validate-config
+        needs: [validate-config, quality-gates]
 
         # Production is permitted only through manual execution on main.
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.environment != 'production' || github.ref == 'refs/heads/main' }}
@@ -185,13 +239,13 @@ jobs:
                   retention-days: 7
 
     # ==========================================
-    # JOB 3: UI BROWSER MATRIX
+    # JOB 5: UI BROWSER MATRIX
     # ==========================================
 
     ui-tests:
         name: UI Tests - ${{ matrix.browser }}
         runs-on: ubuntu-latest
-        needs: validate-config
+        needs: [validate-config, quality-gates]
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.environment != 'production' || github.ref == 'refs/heads/main' }}
 
         environment:
@@ -268,13 +322,13 @@ jobs:
                   retention-days: 7
 
     # ==========================================
-    # JOB 4: API + UI INTEGRATION TESTS
+    # JOB 6: API + UI INTEGRATION TESTS
     # ==========================================
 
     integration-tests:
         name: API and UI Integration Tests
         runs-on: ubuntu-latest
-        needs: validate-config
+        needs: [validate-config, quality-gates]
 
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.environment != 'production' || github.ref == 'refs/heads/main' }}
 
