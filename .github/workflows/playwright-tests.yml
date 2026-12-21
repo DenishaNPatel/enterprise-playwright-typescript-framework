@@ -162,6 +162,21 @@ jobs:
             - name: Install Chromium
               run: npx playwright install --with-deps chromium
 
+            - name: Verify required credentials
+              shell: bash
+              run: |
+                  if [ -z "$TEST_USERNAME" ]; then
+                    echo "::error::TEST_USERNAME is missing"
+                    exit 1
+                  fi
+
+                  if [ -z "$TEST_PASSWORD" ]; then
+                    echo "::error::TEST_PASSWORD is missing"
+                    exit 1
+                  fi
+
+                  echo "Required credentials are available"
+
             - name: Run quality gates
               run: npm run test:quality
     # ==========================================
