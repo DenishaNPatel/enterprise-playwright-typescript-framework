@@ -3,8 +3,10 @@ name: Framework Quality Gate
 on:
     push:
         branches: [main, develop]
+
     pull_request:
         branches: [main, develop]
+
     workflow_dispatch:
 
 permissions:
@@ -12,8 +14,32 @@ permissions:
 
 jobs:
     quality-gate:
+        name: Framework Quality Gate
         runs-on: ubuntu-latest
         timeout-minutes: 20
+
+        environment:
+            name: qa
+
+        env:
+            ENV: qa
+            CI: 'true'
+
+            QA_BASE_URL: ${{ vars.QA_BASE_URL }}
+            STAGING_BASE_URL: ${{ vars.STAGING_BASE_URL }}
+            PRODUCTION_BASE_URL: ${{ vars.PRODUCTION_BASE_URL }}
+
+            QA_API_BASE_URL: ${{ vars.QA_API_BASE_URL }}
+            STAGING_API_BASE_URL: ${{ vars.STAGING_API_BASE_URL }}
+            PRODUCTION_API_BASE_URL: ${{ vars.PRODUCTION_API_BASE_URL }}
+
+            API_BASE_URL: ${{ vars.API_BASE_URL }}
+
+            TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
+            TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+            API_TOKEN: ${{ secrets.API_TOKEN }}
+
+            ALLOW_PRODUCTION_TESTS: 'false'
 
         steps:
             - name: Checkout repository
@@ -24,13 +50,20 @@ jobs:
               with:
                   node-version: 22
                   cache: npm
+                  cache-dependency-path: package-lock.json
 
             - name: Install dependencies
               run: npm ci
 
-            - name: Create CI environment
+            - name: Verify required credentials
               shell: bash
-              run: cp .env.example .env
+              run: |
+                  if [ -z "$TEST_USERNAME" ] || [ -z "$TEST_PASSWORD" ]; then
+                    echo "::error::Required test credentials are missing"
+                    exit 1
+                  fi
+
+                  echo "Required credentials are available"
 
             - name: Run framework health checks
               run: npm run quality:health
@@ -43,6 +76,9 @@ jobs:
 
             - name: Formatting validation
               run: npm run format:check
+
+            - name: Install Chromium
+              run: npx playwright install --with-deps chromium
 
             - name: Run quality self-tests
               run: npm run test:quality
