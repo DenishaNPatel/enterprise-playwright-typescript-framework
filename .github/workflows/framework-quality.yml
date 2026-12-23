@@ -68,6 +68,15 @@ jobs:
             - name: Run framework health checks
               run: npm run quality:health
 
+            - name: Preserve framework health report
+              if: always()
+              shell: bash
+              run: |
+                  mkdir -p reports/quality
+                  if [ -f test-results/quality/framework-health.json ]; then
+                    cp test-results/quality/framework-health.json reports/quality/
+                  fi
+
             - name: TypeScript validation
               run: npm run typecheck
 
@@ -88,5 +97,8 @@ jobs:
               uses: actions/upload-artifact@v4
               with:
                   name: framework-quality-report
-                  path: test-results/quality/
+                  path: |
+                      reports/quality/
+                      test-results/junit-results.xml
                   if-no-files-found: warn
+                  retention-days: 14
