@@ -793,31 +793,23 @@ npm run test:webkit
 - Videos retained on failure
 - Playwright traces retained on failure
 
-### Docker Support
+## Docker and Containerization
 
-Build the Docker image:
+The framework supports Docker-based execution and automated container image publishing.
 
-```bash
-docker compose build
-```
+**Capabilities:**
 
-Run all tests:
+- Custom Playwright Docker image using Node.js 22.
+- Chromium, Firefox, and WebKit browser support.
+- Docker Compose integration.
+- GitHub Actions container execution.
+- Automated publishing to GitHub Container Registry.
+- Semantic versioning and immutable commit SHA tags.
+- Buildx layer caching.
+- Test-gated Docker publishing.
+- Independent published-image validation.
 
-```bash
-docker compose run --rm playwright-tests
-```
-
-Run API tests:
-
-```bash
-docker compose run --rm playwright-tests npm run test:api
-```
-
-Run UI tests:
-
-```bash
-docker compose run --rm playwright-tests npm run test:ui:all
-```
+**Documentation:** [Docker Release Strategy](docs/docker.md)
 
 ### Environment Management
 
