@@ -1,0 +1,104 @@
+name: Docker Image Security Scan
+
+on:
+    workflow_run:
+        workflows: ['Publish Docker Image']
+        types:
+            - completed
+        branches:
+            - main
+
+    workflow_dispatch:
+
+permissions:
+    contents: read
+    packages: read
+    security-events: write
+
+concurrency:
+    group: docker-security-${{ github.ref }}
+    cancel-in-progress: false
+
+jobs:
+    scan-image:
+        name: Trivy Docker Vulnerability Scan
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+
+        if: >-
+            ${{
+                (github.event_name == 'workflow_dispatch' &&
+                 github.ref == 'refs/heads/main') ||
+                (github.event_name == 'workflow_run' &&
+                 github.event.workflow_run.conclusion == 'success' &&
+                 github.event.workflow_run.head_branch == 'main')
+            }}
+
+        steps:
+            - name: Prepare image reference
+              id: image
+              shell: bash
+              env:
+                  EVENT_NAME: ${{ github.event_name }}
+                  EVENT_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+              run: |
+                  IMAGE_NAME="ghcr.io/${GITHUB_REPOSITORY,,}"
+
+                  if [ "$EVENT_NAME" = "workflow_run" ]; then
+                    IMAGE_TAG="sha-${EVENT_HEAD_SHA}"
+                  else
+                    IMAGE_TAG="latest"
+                  fi
+
+                  echo "ref=${IMAGE_NAME}:${IMAGE_TAG}" >> "$GITHUB_OUTPUT"
+
+            - name: Login to GitHub Container Registry
+              uses: docker/login-action@v3
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Run Trivy vulnerability scanner
+              uses: aquasecurity/trivy-action@v0.36.0
+              with:
+                  image-ref: ${{ steps.image.outputs.ref }}
+                  format: sarif
+                  output: trivy-results.sarif
+                  severity: HIGH,CRITICAL
+                  exit-code: '1'
+
+            - name: Upload Trivy results to GitHub Security
+              if: always() && hashFiles('trivy-results.sarif') != ''
+              uses: github/codeql-action/upload-sarif@v4
+              with:
+                  sarif_file: trivy-results.sarif
+                  category: trivy-container
+
+            - name: Upload Trivy report artifact
+              if: always() && hashFiles('trivy-results.sarif') != ''
+              uses: actions/upload-artifact@v4
+              with:
+                  name: docker-trivy-security-report
+                  path: trivy-results.sarif
+                  retention-days: 30
+
+            - name: Publish scan summary
+              if: always()
+              shell: bash
+              env:
+                  IMAGE_REF: ${{ steps.image.outputs.ref }}
+              run: |
+                  echo "## Docker Image Security Scan" >> "$GITHUB_STEP_SUMMARY"
+                  echo "" >> "$GITHUB_STEP_SUMMARY"
+                  echo "Image: ${IMAGE_REF}" >> "$GITHUB_STEP_SUMMARY"
+                  echo "" >> "$GITHUB_STEP_SUMMARY"
+                  echo "Scanner: Trivy" >> "$GITHUB_STEP_SUMMARY"
+                  echo "Severity threshold: HIGH, CRITICAL" >> "$GITHUB_STEP_SUMMARY"
+                  echo "" >> "$GITHUB_STEP_SUMMARY"
+
+                  if [ -f trivy-results.sarif ]; then
+                    echo "SARIF report generated." >> "$GITHUB_STEP_SUMMARY"
+                  else
+                    echo "SARIF report was not generated." >> "$GITHUB_STEP_SUMMARY"
+                  fi
