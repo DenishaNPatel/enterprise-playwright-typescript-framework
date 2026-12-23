@@ -1,25 +1,50 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { AsyncLocalStorage } from 'node:async_hooks';
+
 import winston from 'winston';
 
-type LogMetadata = Record<string, unknown>;
+import type { ExecutionContext } from '../execution/ExecutionContext';
+
+export type LogMetadata = Record<string, unknown>;
 
 const logDirectory = path.resolve(process.cwd(), 'logs');
 
 fs.mkdirSync(logDirectory, { recursive: true });
 
-function redact(value: unknown): unknown {
-    const sensitiveKey = /password|token|authorization|secret|api.?key|credential/i;
+const executionContextStorage = new AsyncLocalStorage<ExecutionContext>();
+
+// Each Playwright worker runs one test at a time.
+let activeExecutionContext: ExecutionContext | undefined;
+
+const sensitiveKey = /password|token|authorization|secret|api.?key|credential|cookie|session.?id/i;
+
+function redactString(value: string): string {
+    return value
+        .replace(/\b(Bearer\s+)[A-Za-z0-9._~+/=-]+/gi, '$1[REDACTED]')
+        .replace(
+            /\b(password|token|authorization|secret|api.?key|credential)\b(\s*[:=]\s*)(["']?)[^\s,;'"&}]+/gi,
+            '$1$2[REDACTED]',
+        );
+}
+
+/**
+ * Recursively remove sensitive information from log values.
+ */
+export function redactSensitiveData(value: unknown): unknown {
+    if (typeof value === 'string') {
+        return redactString(value);
+    }
 
     if (Array.isArray(value)) {
-        return value.map(redact);
+        return value.map(redactSensitiveData);
     }
 
     if (value !== null && typeof value === 'object') {
         return Object.fromEntries(
             Object.entries(value).map(([key, item]) => [
                 key,
-                sensitiveKey.test(key) ? '[REDACTED]' : redact(item),
+                sensitiveKey.test(key) ? '[REDACTED]' : redactSensitiveData(item),
             ]),
         );
     }
@@ -31,9 +56,7 @@ const loggerInstance = winston.createLogger({
     level: process.env.LOG_LEVEL ?? 'info',
 
     format: winston.format.combine(
-        winston.format.timestamp({
-            format: 'YYYY-MM-DD HH:mm:ss',
-        }),
+        winston.format.timestamp(),
         winston.format.errors({ stack: true }),
         winston.format.json(),
     ),
@@ -49,30 +72,74 @@ const loggerInstance = winston.createLogger({
 });
 
 export class Logger {
+    /**
+     * Register the active test context for this worker.
+     */
+    static setActiveContext(context: ExecutionContext): void {
+        activeExecutionContext = context;
+    }
+
+    /**
+     * Clear only the context belonging to the completed test.
+     */
+    static clearActiveContext(context: ExecutionContext): void {
+        if (activeExecutionContext === context) {
+            activeExecutionContext = undefined;
+        }
+    }
+
+    /**
+     * Execute an operation with an explicitly scoped context.
+     */
+    static runWithContext<T>(context: ExecutionContext, callback: () => T): T {
+        return executionContextStorage.run(context, callback);
+    }
+
+    /**
+     * Prefer the explicitly scoped context, then the worker context.
+     */
+    static getContext(): ExecutionContext | undefined {
+        return executionContextStorage.getStore() ?? activeExecutionContext;
+    }
+
+    /**
+     * Build structured metadata for a log entry.
+     * Explicit metadata cannot override execution-context fields.
+     */
+    private static buildMetadata(metadata?: LogMetadata): LogMetadata {
+        const context = this.getContext();
+
+        return redactSensitiveData({
+            ...(metadata ?? {}),
+            ...(context ?? {}),
+        }) as LogMetadata;
+    }
+
     static info(message: string, metadata?: LogMetadata): void {
-        loggerInstance.info(message, redact(metadata ?? {}));
+        loggerInstance.info(redactString(message), this.buildMetadata(metadata));
     }
 
     static warn(message: string, metadata?: LogMetadata): void {
-        loggerInstance.warn(message, redact(metadata ?? {}));
+        loggerInstance.warn(redactString(message), this.buildMetadata(metadata));
     }
 
     static error(message: string, error?: unknown, metadata?: LogMetadata): void {
         const errorDetails =
             error instanceof Error
                 ? {
+                      errorName: error.name,
                       errorMessage: error.message,
                       stack: error.stack,
                   }
                 : { error };
 
-        loggerInstance.error(message, {
-            ...(redact(metadata ?? {}) as LogMetadata),
-            ...(redact(errorDetails) as LogMetadata),
+        loggerInstance.error(redactString(message), {
+            ...this.buildMetadata(metadata),
+            ...(redactSensitiveData(errorDetails) as LogMetadata),
         });
     }
 
     static debug(message: string, metadata?: LogMetadata): void {
-        loggerInstance.debug(message, redact(metadata ?? {}));
+        loggerInstance.debug(redactString(message), this.buildMetadata(metadata));
     }
 }

@@ -5,6 +5,7 @@ import { ProductsPage } from '../pages/ProductsPage';
 import { CartPage } from '../pages/CartPage';
 
 import { ApiUtils } from '../utils/ApiUtils';
+import { Logger } from '../utils/Logger';
 import { configManager } from '../config/ConfigManager';
 
 import { ApiClient } from '../api/ApiClient';
@@ -182,17 +183,39 @@ export const test = base.extend<TestFixtures>({
         await use(manager);
     },
 
-    executionContext: async ({ browserName }, use, testInfo) => {
-        const context = ExecutionContextFactory.create(
-            `${testInfo.project.name}-${browserName}`,
-            testInfo.workerIndex,
-            testInfo.parallelIndex,
-            testInfo.testId,
-            testInfo.retry,
-        );
+    executionContext: [
+        async ({ browserName }, use, testInfo) => {
+            const context = ExecutionContextFactory.create(
+                `${testInfo.project.name}-${browserName}`,
+                testInfo.workerIndex,
+                testInfo.parallelIndex,
+                testInfo.testId,
+                testInfo.retry,
+            );
 
-        await use(context);
-    },
+            Logger.setActiveContext(context);
+
+            try {
+                Logger.info('Test execution context initialized', {
+                    title: testInfo.title,
+                    file: testInfo.file,
+                });
+
+                await use(context);
+            } finally {
+                try {
+                    Logger.info('Test execution context completed', {
+                        title: testInfo.title,
+                        file: testInfo.file,
+                        status: testInfo.status,
+                    });
+                } finally {
+                    Logger.clearActiveContext(context);
+                }
+            }
+        },
+        { auto: true },
+    ],
 
     resourceIsolation: async ({ executionContext }, use) => {
         const manager = new ResourceIsolationManager(

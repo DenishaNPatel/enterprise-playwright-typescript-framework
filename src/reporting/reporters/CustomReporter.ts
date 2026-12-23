@@ -7,6 +7,8 @@ import type {
     TestResult,
 } from '@playwright/test/reporter';
 
+import { Logger } from '../../utils/Logger';
+
 import { ReportManager } from './ReportManager';
 
 import { ExecutionMetrics } from '../analytics/ExecutionMetrics';
@@ -46,6 +48,12 @@ export default class CustomReporter implements Reporter {
         this.startTime = new Date();
         this.suite = suite;
 
+        Logger.info('Playwright execution started', {
+            rootDirectory: config.rootDir,
+            totalTests: suite.allTests().length,
+            workers: config.workers,
+        });
+
         console.log('\n========================================');
         console.log(' ENTERPRISE PLAYWRIGHT TEST EXECUTION');
         console.log('========================================');
@@ -62,6 +70,15 @@ export default class CustomReporter implements Reporter {
      */
     onTestBegin(test: TestCase, result: TestResult): void {
         const projectName = test.parent.project()?.name ?? 'unknown';
+
+        Logger.info('Test attempt started', {
+            testId: test.id,
+            title: test.title,
+            file: test.location.file,
+            project: projectName,
+            retry: result.retry,
+            workerIndex: result.workerIndex,
+        });
 
         console.log(
             `[STARTED] ${test.title} | ` + `Project: ${projectName} | ` + `Retry: ${result.retry}`,
@@ -126,6 +143,15 @@ export default class CustomReporter implements Reporter {
         );
 
         this.testRecords.push(record);
+
+        Logger.info('Test attempt completed', {
+            testId: test.id,
+            title: test.title,
+            project: record.project,
+            status: record.status,
+            retry: result.retry,
+            durationMs: result.duration,
+        });
     }
 
     /**
@@ -148,6 +174,17 @@ export default class CustomReporter implements Reporter {
 
         // Calculate overall execution summary.
         const summary = this.calculateSummary();
+
+        Logger.info('Playwright execution completed', {
+            overallStatus: result.status,
+            totalTests: summary.totalTests,
+            passed: summary.passed,
+            failed: summary.failed,
+            flaky: summary.flaky,
+            skipped: summary.skipped,
+            interrupted: summary.interrupted,
+            totalRetries: summary.totalRetries,
+        });
 
         // Generate execution analytics.
         const analytics = this.executionMetrics.generate(this.suite);
@@ -190,6 +227,7 @@ export default class CustomReporter implements Reporter {
                 console.log(`[Public Metrics] Sanitized metrics saved: ${publicMetricsPath}`);
             }
         } catch (error) {
+            Logger.error('Failed to write sanitized public metrics', error);
             console.error('[Public Metrics] Failed to write sanitized metrics:', error);
             throw error;
         }
@@ -203,6 +241,7 @@ export default class CustomReporter implements Reporter {
 
             console.log(`[Historical Analytics] Execution saved: ${historicalRecord.runId}`);
         } catch (error) {
+            Logger.error('Failed to save execution history', error);
             console.error('[Historical Analytics] Failed to save execution history:', error);
         }
 

@@ -1546,11 +1546,12 @@ Completed.
 
 ### Reporting and Quality Engineering
 
-| Document                                                   | Description                                    |
-| ---------------------------------------------------------- | ---------------------------------------------- |
-| [Reporting Architecture](docs/reporting-architecture.md)   | Custom reporting and analytics                 |
-| [Dashboard Deployment](docs/ci-cd/dashboard-deployment.md) | GitHub Pages dashboard deployment              |
-| [Framework Quality Gates](docs/framework-quality-gates.md) | Health checks and automated quality validation |
+| Document                                                   | Description                                                       |
+| ---------------------------------------------------------- | ----------------------------------------------------------------- |
+| [Reporting Architecture](docs/reporting-architecture.md)   | Custom reporting and analytics                                    |
+| [Dashboard Deployment](docs/ci-cd/dashboard-deployment.md) | GitHub Pages dashboard deployment                                 |
+| [Framework Quality Gates](docs/framework-quality-gates.md) | Health checks and automated quality validation                    |
+| [Security Engineering and DevSecOps](docs/security.md)     | Dependency scanning, CodeQL, Trivy, SBOM and CI/CD security gates |
 
 ---
 
@@ -1671,6 +1672,16 @@ Completed.
 - [x] Prettier validation
 - [x] Architecture documentation
 - [x] Portfolio showcase documentation
+
+### Security Engineering and DevSecOps
+
+- [x] npm dependency vulnerability scanning
+- [x] Pull request dependency review
+- [x] CodeQL static application security testing
+- [x] Docker vulnerability scanning workflow
+- [x] CycloneDX SBOM generation
+- [x] GitHub branch protection and required checks
+- [x] Controlled Docker image publishing
 
 ---
 

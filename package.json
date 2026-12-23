@@ -60,7 +60,8 @@
         "test:parallel:cross-browser": "playwright test tests/execution --workers=4",
         "quality:health": "tsx scripts/quality/framework-health.ts",
         "test:quality": "playwright test tests/quality --project=chromium",
-        "quality:gate": "npm run quality:health && npm run typecheck && npm run lint && npm run format:check && npm run test:quality"
+        "quality:gate": "npm run quality:health && npm run typecheck && npm run lint && npm run format:check && npm run test:quality",
+        "test:logging": "playwright test tests/unit/logger.spec.ts --project=chromium"
     },
     "keywords": [],
     "author": "",
