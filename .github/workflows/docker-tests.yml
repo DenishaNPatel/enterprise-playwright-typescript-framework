@@ -52,17 +52,19 @@ jobs:
 
                   echo "Required credentials are available"
 
-            - name: Verify Docker installation
-              run: |
-                  docker version
-                  docker info
+            - name: Set up Docker Buildx
+              uses: docker/setup-buildx-action@v3
 
-            - name: Build Docker image
-              run: |
-                  docker build \
-                    -f docker/Dockerfile \
-                    -t enterprise-playwright-framework:ci \
-                    .
+            - name: Build Docker image with GitHub Actions cache
+              uses: docker/build-push-action@v6
+              with:
+                  context: .
+                  file: docker/Dockerfile
+                  tags: enterprise-playwright-framework:ci
+                  load: true
+                  push: false
+                  cache-from: type=gha,scope=playwright-framework
+                  cache-to: type=gha,mode=max,scope=playwright-framework
 
             - name: Prepare artifact directories
               run: |
