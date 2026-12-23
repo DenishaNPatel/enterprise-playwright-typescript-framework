@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T07:55:22.771Z",
+  "generatedAt": "2026-12-23T08:25:40.391Z",
   "records": [
     {
       "schemaVersion": 1,
@@ -3771,6 +3771,233 @@
             "interrupted": 0,
             "passRate": 100,
             "averageDurationMs": 2045.71
+          }
+        ],
+        "failureCategories": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "51283103328-1-integration",
+      "workflowRunId": "51283103328",
+      "workflowRunAttempt": 1,
+      "job": "integration",
+      "environment": "qa",
+      "startTime": "2026-12-23T08:24:18.727Z",
+      "endTime": "2026-12-23T08:24:20.292Z",
+      "durationMs": 1565,
+      "overallStatus": "passed",
+      "summary": {
+        "totalTests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0,
+        "interrupted": 0,
+        "totalAttempts": 1,
+        "totalRetries": 0
+      },
+      "analytics": {
+        "averageTestDurationMs": 700,
+        "totalTestExecutionDurationMs": 700,
+        "projectMetrics": [
+          {
+            "project": "chromium",
+            "totalTests": 1,
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "flaky": 0,
+            "interrupted": 0,
+            "passRate": 100,
+            "averageDurationMs": 700
+          }
+        ],
+        "failureCategories": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "51283103328-1-ui-chromium",
+      "workflowRunId": "51283103328",
+      "workflowRunAttempt": 1,
+      "job": "ui-chromium",
+      "environment": "qa",
+      "startTime": "2026-12-23T08:24:18.229Z",
+      "endTime": "2026-12-23T08:24:24.642Z",
+      "durationMs": 6413,
+      "overallStatus": "passed",
+      "summary": {
+        "totalTests": 14,
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0,
+        "interrupted": 0,
+        "totalAttempts": 14,
+        "totalRetries": 0
+      },
+      "analytics": {
+        "averageTestDurationMs": 717,
+        "totalTestExecutionDurationMs": 10038,
+        "projectMetrics": [
+          {
+            "project": "chromium",
+            "totalTests": 14,
+            "passed": 14,
+            "failed": 0,
+            "skipped": 0,
+            "flaky": 0,
+            "interrupted": 0,
+            "passRate": 100,
+            "averageDurationMs": 717
+          }
+        ],
+        "failureCategories": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "51283103328-1-ui-firefox",
+      "workflowRunId": "51283103328",
+      "workflowRunAttempt": 1,
+      "job": "ui-firefox",
+      "environment": "qa",
+      "startTime": "2026-12-23T08:24:19.681Z",
+      "endTime": "2026-12-23T08:24:30.876Z",
+      "durationMs": 11195,
+      "overallStatus": "passed",
+      "summary": {
+        "totalTests": 14,
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0,
+        "interrupted": 0,
+        "totalAttempts": 14,
+        "totalRetries": 0
+      },
+      "analytics": {
+        "averageTestDurationMs": 1229.21,
+        "totalTestExecutionDurationMs": 17209,
+        "projectMetrics": [
+          {
+            "project": "firefox",
+            "totalTests": 14,
+            "passed": 14,
+            "failed": 0,
+            "skipped": 0,
+            "flaky": 0,
+            "interrupted": 0,
+            "passRate": 100,
+            "averageDurationMs": 1229.21
+          }
+        ],
+        "failureCategories": []
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "51283103328-1-api",
+      "workflowRunId": "51283103328",
+      "workflowRunAttempt": 1,
+      "job": "api",
+      "environment": "qa",
+      "startTime": "2026-12-23T08:24:12.157Z",
+      "endTime": "2026-12-23T08:24:39.786Z",
+      "durationMs": 27629,
+      "overallStatus": "passed",
+      "summary": {
+        "totalTests": 57,
+        "passed": 51,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 6,
+        "interrupted": 0,
+        "totalAttempts": 63,
+        "totalRetries": 6
+      },
+      "analytics": {
+        "averageTestDurationMs": 274.21,
+        "totalTestExecutionDurationMs": 15630,
+        "projectMetrics": [
+          {
+            "project": "chromium",
+            "totalTests": 19,
+            "passed": 17,
+            "failed": 0,
+            "skipped": 0,
+            "flaky": 2,
+            "interrupted": 0,
+            "passRate": 89.47,
+            "averageDurationMs": 226.11
+          },
+          {
+            "project": "firefox",
+            "totalTests": 19,
+            "passed": 16,
+            "failed": 0,
+            "skipped": 0,
+            "flaky": 3,
+            "interrupted": 0,
+            "passRate": 84.21,
+            "averageDurationMs": 252.26
+          },
+          {
+            "project": "webkit",
+            "totalTests": 19,
+            "passed": 18,
+            "failed": 0,
+            "skipped": 0,
+            "flaky": 1,
+            "interrupted": 0,
+            "passRate": 94.74,
+            "averageDurationMs": 344.26
+          }
+        ],
+        "failureCategories": [
+          {
+            "category": "assertion",
+            "count": 6
+          }
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "recordId": "51283103328-1-ui-webkit",
+      "workflowRunId": "51283103328",
+      "workflowRunAttempt": 1,
+      "job": "ui-webkit",
+      "environment": "qa",
+      "startTime": "2026-12-23T08:24:54.628Z",
+      "endTime": "2026-12-23T08:25:09.837Z",
+      "durationMs": 15209,
+      "overallStatus": "passed",
+      "summary": {
+        "totalTests": 14,
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0,
+        "interrupted": 0,
+        "totalAttempts": 14,
+        "totalRetries": 0
+      },
+      "analytics": {
+        "averageTestDurationMs": 1971.86,
+        "totalTestExecutionDurationMs": 27606,
+        "projectMetrics": [
+          {
+            "project": "webkit",
+            "totalTests": 14,
+            "passed": 14,
+            "failed": 0,
+            "skipped": 0,
+            "flaky": 0,
+            "interrupted": 0,
+            "passRate": 100,
+            "averageDurationMs": 1971.86
           }
         ],
         "failureCategories": []
