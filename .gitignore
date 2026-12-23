@@ -61,3 +61,6 @@ Thumbs.db
 *.db
 *.sqlite-wal
 *.sqlite-shm
+
+# Docker generated artifacts
+docker-output/

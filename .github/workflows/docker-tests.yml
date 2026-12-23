@@ -1,0 +1,117 @@
+name: Docker Container Automation
+
+on:
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: docker-tests-${{ github.ref }}
+    cancel-in-progress: false
+
+jobs:
+    docker-tests:
+        name: Docker Build and Test
+        runs-on: ubuntu-latest
+        timeout-minutes: 60
+
+        environment:
+            name: qa
+
+        env:
+            ENV: qa
+            CI: 'true'
+            ALLOW_PRODUCTION_TESTS: 'false'
+
+            QA_BASE_URL: ${{ vars.QA_BASE_URL }}
+            STAGING_BASE_URL: ${{ vars.STAGING_BASE_URL }}
+            PRODUCTION_BASE_URL: ${{ vars.PRODUCTION_BASE_URL }}
+
+            QA_API_BASE_URL: ${{ vars.QA_API_BASE_URL }}
+            STAGING_API_BASE_URL: ${{ vars.STAGING_API_BASE_URL }}
+            PRODUCTION_API_BASE_URL: ${{ vars.PRODUCTION_API_BASE_URL }}
+
+            API_BASE_URL: ${{ vars.API_BASE_URL }}
+
+            TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
+            TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+            API_TOKEN: ${{ secrets.API_TOKEN }}
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Verify required credentials
+              shell: bash
+              run: |
+                  if [ -z "$TEST_USERNAME" ] || [ -z "$TEST_PASSWORD" ]; then
+                    echo "::error::Required test credentials are missing"
+                    exit 1
+                  fi
+
+                  echo "Required credentials are available"
+
+            - name: Verify Docker installation
+              run: |
+                  docker version
+                  docker info
+
+            - name: Build Docker image
+              run: |
+                  docker build \
+                    -f docker/Dockerfile \
+                    -t enterprise-playwright-framework:ci \
+                    .
+
+            - name: Prepare artifact directories
+              run: |
+                  mkdir -p test-results
+                  mkdir -p playwright-report
+                  mkdir -p reports
+                  mkdir -p logs
+
+            - name: Execute tests inside Docker
+              run: |
+                  docker run --rm \
+                    --init \
+                    --ipc=host \
+                    -e ENV \
+                    -e CI \
+                    -e ALLOW_PRODUCTION_TESTS \
+                    -e QA_BASE_URL \
+                    -e STAGING_BASE_URL \
+                    -e PRODUCTION_BASE_URL \
+                    -e QA_API_BASE_URL \
+                    -e STAGING_API_BASE_URL \
+                    -e PRODUCTION_API_BASE_URL \
+                    -e API_BASE_URL \
+                    -e TEST_USERNAME \
+                    -e TEST_PASSWORD \
+                    -e API_TOKEN \
+                    --mount type=bind,source="$GITHUB_WORKSPACE/test-results",target=/app/test-results \
+                    --mount type=bind,source="$GITHUB_WORKSPACE/playwright-report",target=/app/playwright-report \
+                    --mount type=bind,source="$GITHUB_WORKSPACE/reports",target=/app/reports \
+                    --mount type=bind,source="$GITHUB_WORKSPACE/logs",target=/app/logs \
+                    enterprise-playwright-framework:ci
+
+            - name: Display generated artifacts
+              if: always()
+              shell: bash
+              run: |
+                  echo "Generated artifact files:"
+                  find test-results playwright-report reports logs \
+                    -type f 2>/dev/null || true
+
+            - name: Upload Docker test artifacts
+              if: ${{ always() && github.event.repository.private == true }}
+              uses: actions/upload-artifact@v4
+              with:
+                  name: docker-test-results
+                  path: |
+                      test-results/
+                      playwright-report/
+                      reports/
+                      logs/
+                  if-no-files-found: warn
+                  retention-days: 14

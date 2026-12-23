@@ -1,12 +1,33 @@
-
+# Dependencies
 node_modules
+
+# Git
 .git
 .github
+
+# Environment and secrets
 .env
 .env.*
 !.env.example
-playwright-report
+
+# Test results and reports
 test-results
-logs
+playwright-report
+reports
+site
 coverage
+logs
+
+# Docker output
+docker-output
+
+# Build output
 dist
+
+# Temporary files
+*.log
+*.tmp
+
+# IDE configuration
+.vscode
+.idea
