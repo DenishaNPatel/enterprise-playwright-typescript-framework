@@ -3,6 +3,8 @@ name: Docker Container Automation
 on:
     workflow_dispatch:
 
+    workflow_call:
+
 permissions:
     contents: read
 
