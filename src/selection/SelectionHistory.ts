@@ -1,0 +1,159 @@
+import { readdir, readFile, stat } from 'node:fs/promises';
+import path from 'node:path';
+
+import type { TestExecutionRecord } from '../reporting/types/ReportTypes';
+import type { HistoricalTestRisk } from './SelectionTypes';
+
+interface ExecutionReportData {
+    tests?: TestExecutionRecord[];
+}
+
+const DEFAULT_HISTORY_DIRECTORY = 'reports/history/runs';
+const LATEST_REPORT_PATH = 'reports/json/execution-report.json';
+
+export class SelectionHistory {
+    constructor(private readonly reportPath = DEFAULT_HISTORY_DIRECTORY) {}
+
+    async getHistoricalRisks(): Promise<HistoricalTestRisk[]> {
+        try {
+            const absolutePath = path.resolve(this.reportPath);
+            const pathInfo = await this.getPathInfo(absolutePath);
+
+            if (!pathInfo.exists) {
+                if (this.reportPath !== DEFAULT_HISTORY_DIRECTORY) {
+                    return [];
+                }
+
+                const reports = await this.readLatestReport();
+                return this.calculateRisks(reports);
+            }
+
+            const reportFiles = pathInfo.isDirectory
+                ? await this.getJsonFiles(absolutePath)
+                : [absolutePath];
+
+            if (reportFiles.length === 0) {
+                if (this.reportPath !== DEFAULT_HISTORY_DIRECTORY) {
+                    return [];
+                }
+
+                const reports = await this.readLatestReport();
+                return this.calculateRisks(reports);
+            }
+
+            const reports = await Promise.all(reportFiles.map((file) => this.readReport(file)));
+
+            return this.calculateRisks(reports);
+        } catch (error) {
+            throw new Error(
+                `Failed to read selection history: ${
+                    error instanceof Error ? error.message : String(error)
+                }`,
+                { cause: error },
+            );
+        }
+    }
+
+    private async getPathInfo(
+        filePath: string,
+    ): Promise<{ exists: boolean; isDirectory: boolean }> {
+        try {
+            const fileInfo = await stat(filePath);
+
+            return {
+                exists: true,
+                isDirectory: fileInfo.isDirectory(),
+            };
+        } catch (error) {
+            if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+                return { exists: false, isDirectory: false };
+            }
+
+            throw error;
+        }
+    }
+
+    private async getJsonFiles(directory: string): Promise<string[]> {
+        const entries = await readdir(directory, {
+            withFileTypes: true,
+        });
+
+        return entries
+            .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.json'))
+            .map((entry) => path.join(directory, entry.name))
+            .sort();
+    }
+
+    private async readLatestReport(): Promise<ExecutionReportData[]> {
+        const latestPath = path.resolve(LATEST_REPORT_PATH);
+
+        try {
+            return [await this.readReport(latestPath)];
+        } catch (error) {
+            if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+                return [];
+            }
+
+            throw error;
+        }
+    }
+
+    private async readReport(filePath: string): Promise<ExecutionReportData> {
+        const content = await readFile(filePath, 'utf-8');
+
+        const report = JSON.parse(content) as ExecutionReportData;
+
+        if (!Array.isArray(report.tests)) {
+            return { tests: [] };
+        }
+
+        return report;
+    }
+
+    private calculateRisks(reports: ExecutionReportData[]): HistoricalTestRisk[] {
+        const records = new Map<string, HistoricalTestRisk>();
+
+        for (const report of reports) {
+            for (const test of report.tests ?? []) {
+                const normalizedFile = test.file.replace(/\\/g, '/');
+
+                const key = [test.project, normalizedFile, test.testId].join('::');
+
+                const existing = records.get(key) ?? {
+                    file: normalizedFile,
+                    testId: test.testId,
+                    project: test.project,
+                    riskScore: 0,
+                    failed: 0,
+                    flaky: 0,
+                    retries: 0,
+                };
+
+                if (test.status === 'failed' || test.status === 'timedOut') {
+                    existing.failed++;
+                }
+
+                if (test.outcome === 'flaky') {
+                    existing.flaky++;
+                }
+
+                existing.retries += test.retry;
+
+                records.set(key, existing);
+            }
+        }
+
+        return [...records.values()]
+            .map((record) => ({
+                ...record,
+                riskScore: Math.min(
+                    100,
+                    record.failed * 50 + record.flaky * 30 + record.retries * 10,
+                ),
+            }))
+            .sort(
+                (left, right) =>
+                    right.riskScore - left.riskScore || left.file.localeCompare(right.file),
+            );
+    }
+}

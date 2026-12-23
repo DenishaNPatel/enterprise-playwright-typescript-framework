@@ -61,7 +61,13 @@
         "quality:health": "tsx scripts/quality/framework-health.ts",
         "test:quality": "playwright test tests/quality --project=chromium",
         "quality:gate": "npm run quality:health && npm run typecheck && npm run lint && npm run format:check && npm run test:quality",
-        "test:logging": "playwright test tests/unit/logger.spec.ts --project=chromium"
+        "test:logging": "playwright test tests/unit/logger.spec.ts --project=chromium",
+        "test:selection": "playwright test tests/selection --project=chromium",
+        "selection:preview": "tsx scripts/selection/select-tests.ts",
+        "selection:run": "tsx scripts/selection/select-tests.ts --run",
+        "selection:api": "tsx scripts/selection/select-tests.ts --scope api --project chromium --run",
+        "selection:ui": "tsx scripts/selection/select-tests.ts --scope ui --project chromium --run",
+        "selection:integration": "tsx scripts/selection/select-tests.ts --scope integration --project chromium --run"
     },
     "keywords": [],
     "author": "",
@@ -96,6 +102,9 @@
         ]
     },
     "dependencies": {
+        "@opentelemetry/api": "^1.9.1",
+        "@opentelemetry/sdk-trace-base": "^2.12.2",
+        "@opentelemetry/sdk-trace-node": "^2.12.2",
         "ajv": "^8.20.0",
         "better-sqlite3": "^13.2.0",
         "chart.js": "^4.6.3",

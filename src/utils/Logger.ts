@@ -6,6 +6,8 @@ import winston from 'winston';
 
 import type { ExecutionContext } from '../execution/ExecutionContext';
 
+import { TraceContext } from '../observability/tracing';
+
 export type LogMetadata = Record<string, unknown>;
 
 const logDirectory = path.resolve(process.cwd(), 'logs');
@@ -108,10 +110,12 @@ export class Logger {
      */
     private static buildMetadata(metadata?: LogMetadata): LogMetadata {
         const context = this.getContext();
+        const traceContext = TraceContext.getCurrent();
 
         return redactSensitiveData({
             ...(metadata ?? {}),
             ...(context ?? {}),
+            ...(traceContext ?? {}),
         }) as LogMetadata;
     }
 

@@ -110,7 +110,7 @@ jobs:
             - name: Validate environment configuration
               run: npm run validate:config
 
-        # ==========================================
+    # ==========================================
     # JOB 3: FRAMEWORK QUALITY GATES
     # ==========================================
 
@@ -179,6 +179,7 @@ jobs:
 
             - name: Run quality gates
               run: npm run test:quality
+
     # ==========================================
     # JOB 4: API TESTS
     # ==========================================
@@ -188,7 +189,6 @@ jobs:
         runs-on: ubuntu-latest
         needs: [validate-config, quality-gates]
 
-        # Production is permitted only through manual execution on main.
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.environment != 'production' || github.ref == 'refs/heads/main' }}
 
         environment:
@@ -216,9 +216,14 @@ jobs:
 
             CI: 'true'
 
+            SELECTION_BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event_name == 'push' && github.event.before || 'origin/main' }}
+            SELECTION_HEAD_REF: ${{ github.sha }}
+
         steps:
             - name: Checkout repository
               uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
 
             - name: Setup Node.js
               uses: actions/setup-node@v4
@@ -230,8 +235,18 @@ jobs:
             - name: Install dependencies
               run: npm ci
 
-            - name: Run API tests
-              run: npm run test:api
+            - name: Run intelligently selected API tests
+              if: ${{ github.event_name != 'workflow_dispatch' }}
+              run: |
+                  npx tsx scripts/selection/select-tests.ts \
+                    --scope api \
+                    --base "$SELECTION_BASE_REF" \
+                    --head "$SELECTION_HEAD_REF" \
+                    --run
+
+            - name: Run full API regression
+              if: ${{ github.event_name == 'workflow_dispatch' }}
+              run: npx playwright test tests/api tests/data-driven
 
             - name: Upload API test results
               if: ${{ always() && github.event.repository.private == true }}
@@ -241,6 +256,15 @@ jobs:
                   path: |
                       test-results/
                       playwright-report/
+                  if-no-files-found: ignore
+                  retention-days: 14
+
+            - name: Upload API selection report
+              if: ${{ always() && github.event.repository.private == true }}
+              uses: actions/upload-artifact@v4
+              with:
+                  name: selection-report-api
+                  path: test-results/selection-report.json
                   if-no-files-found: ignore
                   retention-days: 14
 
@@ -261,6 +285,7 @@ jobs:
         name: UI Tests - ${{ matrix.browser }}
         runs-on: ubuntu-latest
         needs: [validate-config, quality-gates]
+
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.environment != 'production' || github.ref == 'refs/heads/main' }}
 
         environment:
@@ -296,9 +321,14 @@ jobs:
 
             CI: 'true'
 
+            SELECTION_BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event_name == 'push' && github.event.before || 'origin/main' }}
+            SELECTION_HEAD_REF: ${{ github.sha }}
+
         steps:
             - name: Checkout repository
               uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
 
             - name: Setup Node.js
               uses: actions/setup-node@v4
@@ -313,8 +343,19 @@ jobs:
             - name: Install Playwright browsers
               run: npx playwright install --with-deps ${{ matrix.browser }}
 
-            - name: Run UI tests
-              run: npx playwright test tests/ui --project=${{ matrix.browser }}
+            - name: Run intelligently selected UI tests
+              if: ${{ github.event_name != 'workflow_dispatch' }}
+              run: |
+                  npx tsx scripts/selection/select-tests.ts \
+                    --scope ui \
+                    --project "${{ matrix.browser }}" \
+                    --base "$SELECTION_BASE_REF" \
+                    --head "$SELECTION_HEAD_REF" \
+                    --run
+
+            - name: Run full UI regression
+              if: ${{ github.event_name == 'workflow_dispatch' }}
+              run: npx playwright test tests/ui --project="${{ matrix.browser }}"
 
             - name: Upload browser test results
               if: ${{ always() && github.event.repository.private == true }}
@@ -324,6 +365,15 @@ jobs:
                   path: |
                       test-results/
                       playwright-report/
+                  if-no-files-found: ignore
+                  retention-days: 14
+
+            - name: Upload UI selection report
+              if: ${{ always() && github.event.repository.private == true }}
+              uses: actions/upload-artifact@v4
+              with:
+                  name: selection-report-ui-${{ matrix.browser }}
+                  path: test-results/selection-report.json
                   if-no-files-found: ignore
                   retention-days: 14
 
@@ -366,14 +416,20 @@ jobs:
 
             TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
             TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+            API_TOKEN: ${{ secrets.API_TOKEN }}
 
             ALLOW_PRODUCTION_TESTS: ${{ github.event_name == 'workflow_dispatch' && inputs.environment == 'production' && github.ref == 'refs/heads/main' && 'true' || 'false' }}
 
             CI: 'true'
 
+            SELECTION_BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event_name == 'push' && github.event.before || 'origin/main' }}
+            SELECTION_HEAD_REF: ${{ github.sha }}
+
         steps:
             - name: Checkout repository
               uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
 
             - name: Setup Node.js
               uses: actions/setup-node@v4
@@ -388,7 +444,18 @@ jobs:
             - name: Install Chromium
               run: npx playwright install --with-deps chromium
 
-            - name: Run integration tests
+            - name: Run intelligently selected integration tests
+              if: ${{ github.event_name != 'workflow_dispatch' }}
+              run: |
+                  npx tsx scripts/selection/select-tests.ts \
+                    --scope integration \
+                    --project chromium \
+                    --base "$SELECTION_BASE_REF" \
+                    --head "$SELECTION_HEAD_REF" \
+                    --run
+
+            - name: Run full integration regression
+              if: ${{ github.event_name == 'workflow_dispatch' }}
               run: npx playwright test tests/integration --project=chromium
 
             - name: Upload integration results
@@ -399,6 +466,15 @@ jobs:
                   path: |
                       test-results/
                       playwright-report/
+                  if-no-files-found: ignore
+                  retention-days: 14
+
+            - name: Upload integration selection report
+              if: ${{ always() && github.event.repository.private == true }}
+              uses: actions/upload-artifact@v4
+              with:
+                  name: selection-report-integration
+                  path: test-results/selection-report.json
                   if-no-files-found: ignore
                   retention-days: 14
 

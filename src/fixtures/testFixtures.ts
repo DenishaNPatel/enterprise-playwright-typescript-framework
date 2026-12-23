@@ -37,6 +37,12 @@ import {
     SQLiteClient,
 } from '../database';
 
+import { Span, SpanStatusCode } from '@opentelemetry/api';
+
+import { TracingService } from '../observability/tracing';
+
+import { TraceContext } from '../observability/tracing';
+
 type TestFixtures = {
     loginPage: LoginPage;
     productsPage: ProductsPage;
@@ -63,6 +69,8 @@ type TestFixtures = {
 
     executionContext: ExecutionContext;
     resourceIsolation: ResourceIsolationManager;
+
+    testTrace: Span;
 };
 
 export const test = base.extend<TestFixtures>({
@@ -211,6 +219,45 @@ export const test = base.extend<TestFixtures>({
                     });
                 } finally {
                     Logger.clearActiveContext(context);
+                }
+            }
+        },
+        { auto: true },
+    ],
+
+    testTrace: [
+        async ({ executionContext }, use, testInfo) => {
+            const span = TracingService.startTestSpan(`playwright.test: ${testInfo.title}`, {
+                'test.id': executionContext.testId,
+                'test.execution_id': executionContext.executionId,
+                'test.run_id': executionContext.runId,
+                'test.project': executionContext.projectName,
+                'test.worker_index': executionContext.workerIndex,
+                'test.parallel_index': executionContext.parallelIndex,
+                'test.retry': executionContext.retry,
+            });
+
+            TraceContext.setTestSpan(span);
+
+            try {
+                await use(span);
+            } finally {
+                try {
+                    span.setAttribute('test.status', testInfo.status ?? 'unknown');
+
+                    if (testInfo.status === 'passed') {
+                        span.setStatus({
+                            code: SpanStatusCode.OK,
+                        });
+                    } else {
+                        span.setStatus({
+                            code: SpanStatusCode.ERROR,
+                            message: 'Test did not pass',
+                        });
+                    }
+                } finally {
+                    span.end();
+                    TraceContext.clearTestSpan(span);
                 }
             }
         },
