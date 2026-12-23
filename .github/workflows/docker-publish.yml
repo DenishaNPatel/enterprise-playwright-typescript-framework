@@ -91,7 +91,8 @@ jobs:
                       ${{ steps.image.outputs.name }}:${{ steps.version.outputs.version }}
                       ${{ steps.image.outputs.name }}:${{ steps.version.outputs.major }}.${{ steps.version.outputs.minor }}
                       ${{ steps.image.outputs.name }}:${{ steps.version.outputs.major }}
-                      ${{ steps.image.outputs.name }}:sha-${{ steps.image.outputs.sha }}cache-from: type=gha,scope=playwright-framework
+                      ${{ steps.image.outputs.name }}:sha-${{ steps.image.outputs.sha }}
+                  cache-from: type=gha,scope=playwright-framework
                   cache-to: type=gha,mode=max,scope=playwright-framework
 
             - name: Publish image summary
