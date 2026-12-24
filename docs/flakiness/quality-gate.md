@@ -69,17 +69,50 @@ Each browser and test scope is evaluated independently.
 
 ## Historical Data
 
-Historical reports are stored under:
+Legacy execution reports are stored under:
 
     reports/history/runs/
+
+Persistent execution history is stored under:
+
+    reports/persistent-history/history.json
 
 Flakiness analysis is generated under:
 
     reports/flakiness/flakiness-report.json
 
-Fresh CI runners do not automatically retain historical runs.
-Persistent history restoration must be implemented separately
-before enforcing meaningful multi-run stability thresholds.
+### History Identification
+
+Persistent executions are identified by scope and run ID.
+
+Executions sharing a run ID but belonging to different
+scopes are retained independently.
+
+Persistent history takes precedence over matching
+legacy reports.
+
+### Retention
+
+The default persistent history retention policy is:
+
+- Maximum 100 records.
+- Maximum age of 90 days.
+
+### CI Persistence
+
+Fresh CI runners do not automatically retain local files.
+
+Persistent history must be explicitly restored before
+analysis and saved after merging.
+
+The merge script provides configurable source, scope
+and destination arguments.
+
+Public dashboard history remains separate from detailed
+local execution history.
+
+Only sanitized aggregate metrics may be published
+through GitHub Pages.
 
 ## Quarantine Policy
 

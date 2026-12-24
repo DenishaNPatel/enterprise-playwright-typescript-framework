@@ -6,9 +6,6 @@ import type {
     ExecutionHistory,
     ExecutionReport,
     HistoricalExecutionRecord,
-} from '../types/ReportTypes';
-
-import type {
     HistoricalAnalyticsSummary,
     PassRateTrend,
     FailureTrend,
@@ -16,33 +13,37 @@ import type {
     ExecutionDurationTrend,
 } from '../types/ReportTypes';
 
+import { HistoryStore } from '../../history/HistoryStore';
+
 export class HistoricalAnalytics {
     private readonly historyDirectory: string;
     private readonly runsDirectory: string;
     private readonly historyFilePath: string;
+    private readonly persistentHistory: HistoryStore;
+    private readonly persistentHistoryDirectory: string;
 
-    constructor(historyDirectory = 'reports/history') {
+    constructor(
+        historyDirectory = 'reports/history',
+        persistentHistoryDirectory = 'reports/persistent-history',
+    ) {
         this.historyDirectory = path.resolve(historyDirectory);
 
         this.runsDirectory = path.join(this.historyDirectory, 'runs');
 
         this.historyFilePath = path.join(this.historyDirectory, 'execution-history.json');
+
+        this.persistentHistoryDirectory = path.resolve(persistentHistoryDirectory);
+
+        this.persistentHistory = new HistoryStore(this.persistentHistoryDirectory);
     }
 
-    /**
-     * Generates a unique ID for each execution.
-     */
     private generateRunId(): string {
         const timestamp = new Date().toISOString().replace(/[-:.TZ]/g, '');
-
         const uniqueSuffix = `${process.pid}-${Date.now()}`;
 
         return `execution-${timestamp}-${uniqueSuffix}`;
     }
 
-    /**
-     * Creates an individual historical execution record.
-     */
     private createExecutionRecord(
         report: ExecutionReport,
         runId: string,
@@ -64,9 +65,6 @@ export class HistoricalAnalytics {
         };
     }
 
-    /**
-     * Creates an empty history index.
-     */
     private createEmptyHistory(): ExecutionHistory {
         return {
             historyVersion: '1.0',
@@ -76,9 +74,6 @@ export class HistoricalAnalytics {
         };
     }
 
-    /**
-     * Loads existing historical execution data.
-     */
     async loadHistory(): Promise<ExecutionHistory> {
         try {
             const content = await readFile(this.historyFilePath, 'utf-8');
@@ -93,32 +88,21 @@ export class HistoricalAnalytics {
                 `Failed to load execution history: ${
                     error instanceof Error ? error.message : String(error)
                 }`,
-                {
-                    cause: error,
-                },
+                { cause: error },
             );
         }
     }
 
-    /**
-     * Saves one execution report and updates the history index.
-     */
     async recordExecution(report: ExecutionReport): Promise<HistoricalExecutionRecord> {
-        await mkdir(this.runsDirectory, {
-            recursive: true,
-        });
+        await mkdir(this.runsDirectory, { recursive: true });
 
         const runId = this.generateRunId();
-
         const reportFileName = `${runId}.json`;
-
         const reportPath = path.join(this.runsDirectory, reportFileName);
-
         const relativeReportPath = path.relative(process.cwd(), reportPath).replace(/\\/g, '/');
 
         const executionRecord = this.createExecutionRecord(report, runId, relativeReportPath);
 
-        // Store the complete execution report.
         await writeFile(
             reportPath,
             JSON.stringify(
@@ -133,13 +117,9 @@ export class HistoricalAnalytics {
             'utf-8',
         );
 
-        // Update historical index.
         const history = await this.loadHistory();
-
         history.executions.push(executionRecord);
-
         history.totalRuns = history.executions.length;
-
         history.lastUpdated = new Date().toISOString();
 
         await writeFile(this.historyFilePath, JSON.stringify(history, null, 2), 'utf-8');
@@ -147,31 +127,81 @@ export class HistoricalAnalytics {
         return executionRecord;
     }
 
-    /**
-     * Returns all historical execution records.
-     */
-    async getExecutionHistory(): Promise<HistoricalExecutionRecord[]> {
-        const history = await this.loadHistory();
+    private async loadPersistentExecutions(): Promise<
+        {
+            scope: string;
+            execution: HistoricalExecutionRecord;
+        }[]
+    > {
+        const entries = await this.persistentHistory.load();
 
-        return history.executions;
+        return entries.map((entry) => {
+            const report = entry.report;
+
+            return {
+                scope: entry.scope,
+
+                execution: {
+                    runId: entry.runId,
+                    framework: report.framework,
+                    reportVersion: report.reportVersion,
+                    startTime: report.startTime,
+                    endTime: report.endTime,
+                    durationMs: report.durationMs,
+                    overallStatus: report.overallStatus,
+                    summary: report.summary,
+                    analytics: report.analytics,
+                    evidenceSummary: report.evidenceSummary,
+
+                    reportPath: path
+                        .relative(
+                            process.cwd(),
+                            path.join(this.persistentHistoryDirectory, 'history.json'),
+                        )
+                        .replace(/\\/g, '/'),
+
+                    recordedAt: entry.timestamp,
+                },
+            };
+        });
     }
 
-    /**
-     * Returns the latest execution records.
-     */
+    async getExecutionHistory(): Promise<HistoricalExecutionRecord[]> {
+        const legacyHistory = await this.loadHistory();
+
+        const persistentExecutions = await this.loadPersistentExecutions();
+
+        const legacyByRunId = new Map<string, HistoricalExecutionRecord>();
+
+        for (const execution of legacyHistory.executions) {
+            legacyByRunId.set(execution.runId, execution);
+        }
+
+        const persistentByScopeAndRunId = new Map<string, HistoricalExecutionRecord>();
+
+        for (const { scope, execution } of persistentExecutions) {
+            const key = JSON.stringify([scope, execution.runId]);
+
+            persistentByScopeAndRunId.set(key, execution);
+
+            // Persistent history takes precedence over legacy history.
+            legacyByRunId.delete(execution.runId);
+        }
+
+        return [...legacyByRunId.values(), ...persistentByScopeAndRunId.values()].sort(
+            (a, b) => Date.parse(a.endTime) - Date.parse(b.endTime),
+        );
+    }
     async getLatestExecutions(limit = 10): Promise<HistoricalExecutionRecord[]> {
         if (!Number.isInteger(limit) || limit < 0) {
             throw new Error('Execution history limit must be a non-negative integer.');
         }
 
-        const history = await this.loadHistory();
+        const history = await this.getExecutionHistory();
 
-        return history.executions.slice().reverse().slice(0, limit);
+        return history.slice().reverse().slice(0, limit);
     }
 
-    /**
-     * Generates historical pass-rate trends.
-     */
     private buildPassRateTrend(executions: HistoricalExecutionRecord[]): PassRateTrend[] {
         return executions.map((execution) => ({
             runId: execution.runId,
@@ -183,9 +213,6 @@ export class HistoricalAnalytics {
         }));
     }
 
-    /**
-     * Generates historical failure trends.
-     */
     private buildFailureTrend(executions: HistoricalExecutionRecord[]): FailureTrend[] {
         return executions.map((execution) => ({
             runId: execution.runId,
@@ -196,9 +223,6 @@ export class HistoricalAnalytics {
         }));
     }
 
-    /**
-     * Generates historical flaky-test trends.
-     */
     private buildFlakyTestTrend(executions: HistoricalExecutionRecord[]): FlakyTestTrend[] {
         return executions.map((execution) => ({
             runId: execution.runId,
@@ -209,9 +233,6 @@ export class HistoricalAnalytics {
         }));
     }
 
-    /**
-     * Generates historical execution-duration trends.
-     */
     private buildExecutionDurationTrend(
         executions: HistoricalExecutionRecord[],
     ): ExecutionDurationTrend[] {
@@ -223,12 +244,8 @@ export class HistoricalAnalytics {
         }));
     }
 
-    /**
-     * Generates aggregated historical analytics.
-     */
     async generateHistoricalAnalytics(): Promise<HistoricalAnalyticsSummary> {
         const executions = await this.getExecutionHistory();
-
         const totalRuns = executions.length;
 
         if (totalRuns === 0) {
@@ -250,25 +267,13 @@ export class HistoricalAnalytics {
 
         return {
             totalRuns,
-
-            averagePassRate: average(executions.map((execution) => execution.analytics.passRate)),
-
-            averageFailureRate: average(
-                executions.map((execution) => execution.analytics.failureRate),
-            ),
-
-            averageFlakyRate: average(executions.map((execution) => execution.analytics.flakyRate)),
-
-            averageExecutionDurationMs: average(
-                executions.map((execution) => execution.durationMs),
-            ),
-
+            averagePassRate: average(executions.map((item) => item.analytics.passRate)),
+            averageFailureRate: average(executions.map((item) => item.analytics.failureRate)),
+            averageFlakyRate: average(executions.map((item) => item.analytics.flakyRate)),
+            averageExecutionDurationMs: average(executions.map((item) => item.durationMs)),
             passRateTrend: this.buildPassRateTrend(executions),
-
             failureTrend: this.buildFailureTrend(executions),
-
             flakyTestTrend: this.buildFlakyTestTrend(executions),
-
             executionDurationTrend: this.buildExecutionDurationTrend(executions),
         };
     }

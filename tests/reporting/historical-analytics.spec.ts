@@ -74,7 +74,12 @@ test.describe(
         test.beforeEach(async () => {
             tempDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'historical-analytics-'));
 
-            historicalAnalytics = new HistoricalAnalytics(tempDirectory);
+            const persistentHistoryDirectory = path.join(tempDirectory, 'persistent-history');
+
+            historicalAnalytics = new HistoricalAnalytics(
+                tempDirectory,
+                persistentHistoryDirectory,
+            );
         });
 
         test.afterEach(async () => {

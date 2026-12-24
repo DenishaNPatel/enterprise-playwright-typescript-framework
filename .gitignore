@@ -67,3 +67,6 @@ docker-output/
 
 # Flakiness reports
 reports/flakiness/
+
+# Persistent execution history
+reports/persistent-history/

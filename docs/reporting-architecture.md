@@ -243,6 +243,64 @@ flowchart LR
     F --> G[Historical Dashboard]
 ```
 
+### 9.4 Local Persistent History
+
+The framework maintains a separate persistent history store for
+detailed execution analytics and test stability analysis.
+
+Default location:
+
+    reports/persistent-history/history.json
+
+Each entry contains:
+
+- Run ID
+- Execution scope
+- Execution timestamp
+- Detailed execution report
+
+The unique identity is the combination of scope and run ID.
+
+Different scopes may share the same run ID without being
+treated as duplicates.
+
+### 9.5 Local History Retention
+
+| Setting                  | Default |
+| ------------------------ | ------- |
+| Maximum retained records | 100     |
+| Maximum record age       | 90 days |
+
+Retention is applied during history merging.
+
+### 9.6 History Merge
+
+The merge script imports legacy execution reports into the
+persistent history store.
+
+Arguments:
+
+    <source-directory> <scope> <destination-directory>
+
+The destination directory is optional.
+
+The PERSISTENT_HISTORY_DIRECTORY environment variable can
+also configure the destination.
+
+Persistent records take precedence over legacy records
+with the same run ID.
+
+### 9.7 Privacy Boundary
+
+Local persistent history may contain detailed execution
+information and must remain private.
+
+Public GitHub Pages dashboards use a separate sanitized
+metrics pipeline.
+
+Raw persistent history must never be published to
+GitHub Pages.
+
 ## 10. Dashboard Types
 
 ### 10.1 Current Execution Dashboard

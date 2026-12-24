@@ -2,25 +2,29 @@ import { mkdir, readFile, writeFile, copyFile } from 'node:fs/promises';
 
 import path from 'node:path';
 
+import type { HistoricalAnalytics } from '../analytics/HistoricalAnalytics';
 import type { HistoricalDashboardData } from '../types/ReportTypes';
 
 import { historicalAnalytics } from '../analytics/HistoricalAnalytics';
-
 import { historicalDashboardBuilder } from './HistoricalDashboardBuilder';
 
 export class HistoricalDashboardGenerator {
-    private readonly outputDirectory = path.resolve('reports/history/html');
-
-    private readonly templatePath = path.resolve(
-        'src/reporting/dashboard/templates/historical-dashboard.html',
-    );
-
-    private readonly assetsDirectory = path.resolve('src/reporting/dashboard/assets');
+    constructor(
+        private readonly analytics: Pick<
+            HistoricalAnalytics,
+            'generateHistoricalAnalytics'
+        > = historicalAnalytics,
+        private readonly outputDirectory = path.resolve('reports/history/html'),
+        private readonly templatePath = path.resolve(
+            'src/reporting/dashboard/templates/historical-dashboard.html',
+        ),
+        private readonly assetsDirectory = path.resolve('src/reporting/dashboard/assets'),
+    ) {}
 
     async generate(): Promise<string> {
         await mkdir(this.outputDirectory, { recursive: true });
 
-        const analytics = await historicalAnalytics.generateHistoricalAnalytics();
+        const analytics = await this.analytics.generateHistoricalAnalytics();
 
         const dashboardData: HistoricalDashboardData = historicalDashboardBuilder.build(analytics);
 

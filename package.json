@@ -68,7 +68,9 @@
         "selection:api": "tsx scripts/selection/select-tests.ts --scope api --project chromium --run",
         "selection:ui": "tsx scripts/selection/select-tests.ts --scope ui --project chromium --run",
         "selection:integration": "tsx scripts/selection/select-tests.ts --scope integration --project chromium --run",
-        "validate:flakiness": "tsx scripts/flakiness/validate-flakiness.ts"
+        "validate:flakiness": "tsx scripts/flakiness/validate-flakiness.ts",
+        "history:merge": "tsx scripts/history/merge-history.ts",
+        "test:history": "playwright test tests/history --project=chromium"
     },
     "keywords": [],
     "author": "",
