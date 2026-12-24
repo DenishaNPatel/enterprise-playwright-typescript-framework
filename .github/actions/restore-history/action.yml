@@ -33,7 +33,7 @@ runs:
                 echo "::notice::No previous successful workflow found."
               fi
 
-        - name: Check persistent history artifact
+        - name: Select history artifact
           id: history-artifact
           if: ${{ steps.previous-run.outputs.run_id != '' }}
           shell: bash
@@ -41,17 +41,28 @@ runs:
               GH_TOKEN: ${{ inputs.github-token }}
               GH_REPO: ${{ github.repository }}
               RUN_ID: ${{ steps.previous-run.outputs.run_id }}
+              IS_PRIVATE: ${{ github.event.repository.private }}
           run: |
+              if [ "$IS_PRIVATE" = "true" ]; then
+                artifact_name="persistent-history-qa"
+                target_directory="reports/persistent-history"
+              else
+                artifact_name="public-selection-history-qa"
+                target_directory="reports/public-selection-history"
+              fi
+
               artifact_id=$(gh api \
                 "repos/$GH_REPO/actions/runs/$RUN_ID/artifacts" \
-                --jq '.artifacts[] |
-                  select(.name == "persistent-history-qa" and .expired == false) |
-                  .id')
+                --jq ".artifacts[] |
+                  select(.name == \"$artifact_name\" and .expired == false) |
+                  .id" | head -n 1)
 
               echo "artifact_id=$artifact_id" >> "$GITHUB_OUTPUT"
+              echo "artifact_name=$artifact_name" >> "$GITHUB_OUTPUT"
+              echo "target_directory=$target_directory" >> "$GITHUB_OUTPUT"
 
               if [ -z "$artifact_id" ]; then
-                echo "::notice::No persistent history artifact found."
+                echo "::notice::No $artifact_name artifact found in run $RUN_ID."
               fi
 
         - name: Restore persistent history
@@ -59,13 +70,14 @@ runs:
           shell: bash
           env:
               GH_TOKEN: ${{ inputs.github-token }}
-              GH_REPO: ${{ github.repository }}
               RUN_ID: ${{ steps.previous-run.outputs.run_id }}
+              ARTIFACT_NAME: ${{ steps.history-artifact.outputs.artifact_name }}
+              TARGET_DIRECTORY: ${{ steps.history-artifact.outputs.target_directory }}
           run: |
-              mkdir -p reports/persistent-history
+              mkdir -p "$TARGET_DIRECTORY"
 
               gh run download "$RUN_ID" \
-                --name persistent-history-qa \
-                --dir reports/persistent-history
+                --name "$ARTIFACT_NAME" \
+                --dir "$TARGET_DIRECTORY"
 
-              echo "Persistent history restored successfully."
+              echo "$ARTIFACT_NAME restored successfully."

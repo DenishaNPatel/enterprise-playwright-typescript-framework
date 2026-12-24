@@ -70,7 +70,9 @@
         "selection:integration": "tsx scripts/selection/select-tests.ts --scope integration --project chromium --run",
         "validate:flakiness": "tsx scripts/flakiness/validate-flakiness.ts",
         "history:merge": "tsx scripts/history/merge-history.ts",
-        "test:history": "playwright test tests/history --project=chromium"
+        "test:history": "playwright test tests/history --project=chromium",
+        "history:public:create": "tsx scripts/history/create-public-selection-history.ts",
+        "history:public:merge": "tsx scripts/history/merge-public-selection-history.ts"
     },
     "keywords": [],
     "author": "",

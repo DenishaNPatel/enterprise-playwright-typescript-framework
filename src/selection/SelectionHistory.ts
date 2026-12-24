@@ -2,28 +2,44 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 
 import { HistoryStore } from '../history/HistoryStore';
+import { PublicSelectionHistoryStore } from './PublicSelectionHistoryStore';
 
 import type { TestExecutionRecord } from '../reporting/types/ReportTypes';
 import type { HistoricalTestRisk } from './SelectionTypes';
 
+import type { PublicSelectionTest } from './PublicSelectionHistoryStore';
+
 interface ExecutionReportData {
-    tests?: TestExecutionRecord[];
+    tests?: Array<TestExecutionRecord | PublicSelectionTest>;
 }
 
 const DEFAULT_HISTORY_DIRECTORY = 'reports/history/runs';
 const DEFAULT_PERSISTENT_HISTORY_DIRECTORY = 'reports/persistent-history';
+const DEFAULT_PUBLIC_HISTORY_DIRECTORY = 'reports/public-selection-history';
 const LATEST_REPORT_PATH = 'reports/json/execution-report.json';
 
 export class SelectionHistory {
     constructor(
         private readonly reportPath = DEFAULT_HISTORY_DIRECTORY,
         private readonly persistentHistoryDirectory = DEFAULT_PERSISTENT_HISTORY_DIRECTORY,
+        private readonly publicHistoryDirectory = DEFAULT_PUBLIC_HISTORY_DIRECTORY,
     ) {}
 
     async getHistoricalRisks(): Promise<HistoricalTestRisk[]> {
         try {
-            // Prefer persistent history for the default CI execution path.
             if (this.reportPath === DEFAULT_HISTORY_DIRECTORY) {
+                // Prefer the minimal public history when it is available.
+                const publicHistory = new PublicSelectionHistoryStore(this.publicHistoryDirectory);
+
+                const publicEntries = await publicHistory.load();
+
+                if (publicEntries.length > 0) {
+                    return this.calculateRisks(
+                        publicEntries.map((entry) => ({ tests: entry.tests })),
+                    );
+                }
+
+                // Preserve compatibility with existing private/full history.
                 const persistentHistory = new HistoryStore(this.persistentHistoryDirectory);
 
                 const entries = await persistentHistory.load();
@@ -41,9 +57,7 @@ export class SelectionHistory {
                     return [];
                 }
 
-                const reports = await this.readLatestReport();
-
-                return this.calculateRisks(reports);
+                return this.calculateRisks(await this.readLatestReport());
             }
 
             const reportFiles = pathInfo.isDirectory
@@ -55,9 +69,7 @@ export class SelectionHistory {
                     return [];
                 }
 
-                const reports = await this.readLatestReport();
-
-                return this.calculateRisks(reports);
+                return this.calculateRisks(await this.readLatestReport());
             }
 
             const reports = await Promise.all(reportFiles.map((file) => this.readReport(file)));
@@ -119,7 +131,6 @@ export class SelectionHistory {
 
     private async readReport(filePath: string): Promise<ExecutionReportData> {
         const content = await readFile(filePath, 'utf-8');
-
         const report = JSON.parse(content) as ExecutionReportData;
 
         if (!Array.isArray(report.tests)) {

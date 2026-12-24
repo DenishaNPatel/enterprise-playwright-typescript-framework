@@ -237,7 +237,7 @@ jobs:
               run: npm ci
 
             - name: Restore persistent history
-              if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == true }}
+              if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
               uses: ./.github/actions/restore-history
               with:
                   github-token: ${{ github.token }}
@@ -301,6 +301,21 @@ jobs:
                   path: reports/history/runs/*.json
                   if-no-files-found: warn
                   retention-days: 14
+
+            - name: Generate sanitized public selection history
+              if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == false }}
+              env:
+                  PUBLIC_METRICS_JOB: api
+              run: npx tsx scripts/history/create-public-selection-history.ts
+
+            - name: Upload public API selection history
+              if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == false }}
+              uses: actions/upload-artifact@v4
+              with:
+                  name: public-selection-history-api
+                  path: reports/public-selection-history/selection-history.json
+                  if-no-files-found: error
+                  retention-days: 90
 
     # ==========================================
     # JOB 5: UI BROWSER MATRIX
@@ -366,7 +381,7 @@ jobs:
               run: npm ci
 
             - name: Restore persistent history
-              if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == true }}
+              if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
               uses: ./.github/actions/restore-history
               with:
                   github-token: ${{ github.token }}
@@ -435,6 +450,21 @@ jobs:
                   if-no-files-found: warn
                   retention-days: 14
 
+            - name: Generate sanitized public selection history
+              if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == false }}
+              env:
+                  PUBLIC_METRICS_JOB: ui-${{ matrix.browser }}
+              run: npx tsx scripts/history/create-public-selection-history.ts
+
+            - name: Upload public UI selection history
+              if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == false }}
+              uses: actions/upload-artifact@v4
+              with:
+                  name: public-selection-history-ui-${{ matrix.browser }}
+                  path: reports/public-selection-history/selection-history.json
+                  if-no-files-found: error
+                  retention-days: 90
+
     # ==========================================
     # JOB 6: API + UI INTEGRATION TESTS
     # ==========================================
@@ -491,7 +521,7 @@ jobs:
               run: npm ci
 
             - name: Restore persistent history
-              if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == true }}
+              if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
               uses: ./.github/actions/restore-history
               with:
                   github-token: ${{ github.token }}
@@ -559,6 +589,21 @@ jobs:
                   path: reports/history/runs/*.json
                   if-no-files-found: warn
                   retention-days: 14
+
+            - name: Generate sanitized public selection history
+              if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == false }}
+              env:
+                  PUBLIC_METRICS_JOB: integration
+              run: npx tsx scripts/history/create-public-selection-history.ts
+
+            - name: Upload public integration selection history
+              if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == false }}
+              uses: actions/upload-artifact@v4
+              with:
+                  name: public-selection-history-integration
+                  path: reports/public-selection-history/selection-history.json
+                  if-no-files-found: error
+                  retention-days: 90
 
     flakiness-quality-gate:
         name: Flakiness Quality Gate
@@ -633,7 +678,6 @@ jobs:
               !cancelled() &&
               github.event_name == 'push' &&
               github.ref == 'refs/heads/main' &&
-              github.event.repository.private == true &&
               needs.api-tests.result == 'success' &&
               needs.ui-tests.result == 'success' &&
               needs.integration-tests.result == 'success' &&
@@ -660,6 +704,7 @@ jobs:
                   github-token: ${{ github.token }}
 
             - name: Download execution history artifacts
+              if: ${{ github.event.repository.private == true }}
               uses: actions/download-artifact@v4
               with:
                   pattern: history-runs-*
@@ -668,6 +713,7 @@ jobs:
 
             - name: Merge execution history by scope
               shell: bash
+              if: ${{ github.event.repository.private == true }}
               run: |
                   set -euo pipefail
 
@@ -697,6 +743,7 @@ jobs:
 
             - name: Verify persistent history
               shell: bash
+              if: ${{ github.event.repository.private == true }}
               run: |
                   if [ ! -s reports/persistent-history/history.json ]; then
                     echo "::error::Persistent history file is missing or empty."
@@ -706,9 +753,38 @@ jobs:
                   echo "Persistent history is available."
 
             - name: Upload persistent history
+              if: ${{ github.event.repository.private == true }}
               uses: actions/upload-artifact@v4
               with:
                   name: persistent-history-qa
                   path: reports/persistent-history/
+                  if-no-files-found: error
+                  retention-days: 90
+
+            - name: Download public selection history artifacts
+              if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == false }}
+              uses: actions/download-artifact@v4
+              with:
+                  pattern: public-selection-history-*
+                  path: reports/downloaded-selection-history
+                  merge-multiple: false
+
+            - name: Merge public selection history
+              if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == false }}
+              run: npx tsx scripts/history/merge-public-selection-history.ts
+
+            - name: Verify public selection history
+              if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == false }}
+              shell: bash
+              run: |
+                  test -s reports/public-selection-history/history.json
+                  echo "Public selection history verified."
+
+            - name: Upload merged public selection history
+              if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == false }}
+              uses: actions/upload-artifact@v4
+              with:
+                  name: public-selection-history-qa
+                  path: reports/public-selection-history/history.json
                   if-no-files-found: error
                   retention-days: 90
