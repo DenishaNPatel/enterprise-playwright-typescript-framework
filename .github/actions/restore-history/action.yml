@@ -1,0 +1,71 @@
+name: Restore Persistent Test History
+
+description: Restore trusted CI execution history for intelligent selection.
+
+inputs:
+    github-token:
+        description: GitHub token for reading workflow artifacts
+        required: true
+
+runs:
+    using: composite
+
+    steps:
+        - name: Find previous successful workflow
+          id: previous-run
+          shell: bash
+          env:
+              GH_TOKEN: ${{ inputs.github-token }}
+              GH_REPO: ${{ github.repository }}
+          run: |
+              run_id=$(gh run list \
+                --workflow playwright-tests.yml \
+                --branch main \
+                --event push \
+                --status success \
+                --limit 1 \
+                --json databaseId \
+                --jq '.[0].databaseId // empty')
+
+              echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+
+              if [ -z "$run_id" ]; then
+                echo "::notice::No previous successful workflow found."
+              fi
+
+        - name: Check persistent history artifact
+          id: history-artifact
+          if: ${{ steps.previous-run.outputs.run_id != '' }}
+          shell: bash
+          env:
+              GH_TOKEN: ${{ inputs.github-token }}
+              GH_REPO: ${{ github.repository }}
+              RUN_ID: ${{ steps.previous-run.outputs.run_id }}
+          run: |
+              artifact_id=$(gh api \
+                "repos/$GH_REPO/actions/runs/$RUN_ID/artifacts" \
+                --jq '.artifacts[] |
+                  select(.name == "persistent-history-qa" and .expired == false) |
+                  .id')
+
+              echo "artifact_id=$artifact_id" >> "$GITHUB_OUTPUT"
+
+              if [ -z "$artifact_id" ]; then
+                echo "::notice::No persistent history artifact found."
+              fi
+
+        - name: Restore persistent history
+          if: ${{ steps.history-artifact.outputs.artifact_id != '' }}
+          shell: bash
+          env:
+              GH_TOKEN: ${{ inputs.github-token }}
+              GH_REPO: ${{ github.repository }}
+              RUN_ID: ${{ steps.previous-run.outputs.run_id }}
+          run: |
+              mkdir -p reports/persistent-history
+
+              gh run download "$RUN_ID" \
+                --name persistent-history-qa \
+                --dir reports/persistent-history
+
+              echo "Persistent history restored successfully."

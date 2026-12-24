@@ -21,6 +21,7 @@ on:
 
 permissions:
     contents: read
+    actions: read
 
 concurrency:
     group: playwright-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }}
@@ -235,6 +236,12 @@ jobs:
             - name: Install dependencies
               run: npm ci
 
+            - name: Restore persistent history
+              if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == true }}
+              uses: ./.github/actions/restore-history
+              with:
+                  github-token: ${{ github.token }}
+
             - name: Run intelligently selected API tests
               if: ${{ github.event_name != 'workflow_dispatch' }}
               run: |
@@ -284,6 +291,15 @@ jobs:
                   name: flakiness-api
                   path: reports/flakiness/flakiness-report.json
                   if-no-files-found: ignore
+                  retention-days: 14
+
+            - name: Upload API execution history
+              if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == true }}
+              uses: actions/upload-artifact@v4
+              with:
+                  name: history-runs-api
+                  path: reports/history/runs/*.json
+                  if-no-files-found: warn
                   retention-days: 14
 
     # ==========================================
@@ -349,6 +365,12 @@ jobs:
             - name: Install dependencies
               run: npm ci
 
+            - name: Restore persistent history
+              if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == true }}
+              uses: ./.github/actions/restore-history
+              with:
+                  github-token: ${{ github.token }}
+
             - name: Install Playwright browsers
               run: npx playwright install --with-deps ${{ matrix.browser }}
 
@@ -402,6 +424,15 @@ jobs:
                   name: flakiness-ui-${{ matrix.browser }}
                   path: reports/flakiness/flakiness-report.json
                   if-no-files-found: ignore
+                  retention-days: 14
+
+            - name: Upload UI execution history
+              if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == true }}
+              uses: actions/upload-artifact@v4
+              with:
+                  name: history-runs-ui-${{ matrix.browser }}
+                  path: reports/history/runs/*.json
+                  if-no-files-found: warn
                   retention-days: 14
 
     # ==========================================
@@ -459,6 +490,12 @@ jobs:
             - name: Install dependencies
               run: npm ci
 
+            - name: Restore persistent history
+              if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == true }}
+              uses: ./.github/actions/restore-history
+              with:
+                  github-token: ${{ github.token }}
+
             - name: Install Chromium
               run: npx playwright install --with-deps chromium
 
@@ -514,6 +551,15 @@ jobs:
                   if-no-files-found: ignore
                   retention-days: 14
 
+            - name: Upload integration execution history
+              if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == true }}
+              uses: actions/upload-artifact@v4
+              with:
+                  name: history-runs-integration
+                  path: reports/history/runs/*.json
+                  if-no-files-found: warn
+                  retention-days: 14
+
     flakiness-quality-gate:
         name: Flakiness Quality Gate
         runs-on: ubuntu-latest
@@ -567,3 +613,102 @@ jobs:
                   for report in "${reports[@]}"; do
                     npm run validate:flakiness -- "$report"
                   done              
+
+    # ==========================================
+    # JOB 7: PERSIST EXECUTION HISTORY
+    # ==========================================
+
+    persist-history:
+        name: Persist Execution History
+        runs-on: ubuntu-latest
+
+        needs:
+            - api-tests
+            - ui-tests
+            - integration-tests
+            - flakiness-quality-gate
+
+        if: >-
+            ${{
+              !cancelled() &&
+              github.event_name == 'push' &&
+              github.ref == 'refs/heads/main' &&
+              github.event.repository.private == true &&
+              needs.api-tests.result == 'success' &&
+              needs.ui-tests.result == 'success' &&
+              needs.integration-tests.result == 'success' &&
+              needs.flakiness-quality-gate.result == 'success'
+            }}
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: npm
+                  cache-dependency-path: package-lock.json
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Restore persistent history
+              uses: ./.github/actions/restore-history
+              with:
+                  github-token: ${{ github.token }}
+
+            - name: Download execution history artifacts
+              uses: actions/download-artifact@v4
+              with:
+                  pattern: history-runs-*
+                  path: reports/ci-history
+                  merge-multiple: false
+
+            - name: Merge execution history by scope
+              shell: bash
+              run: |
+                  set -euo pipefail
+
+                  scopes=(
+                    "api"
+                    "ui-chromium"
+                    "ui-firefox"
+                    "ui-webkit"
+                    "integration"
+                  )
+
+                  for scope in "${scopes[@]}"; do
+                    source="reports/ci-history/history-runs-$scope"
+
+                    if [ ! -d "$source" ]; then
+                      echo "::warning::No history found for $scope"
+                      continue
+                    fi
+
+                    echo "Merging history for $scope"
+
+                    npx tsx scripts/history/merge-history.ts \
+                      "$source" \
+                      "$scope" \
+                      reports/persistent-history
+                  done
+
+            - name: Verify persistent history
+              shell: bash
+              run: |
+                  if [ ! -s reports/persistent-history/history.json ]; then
+                    echo "::error::Persistent history file is missing or empty."
+                    exit 1
+                  fi
+
+                  echo "Persistent history is available."
+
+            - name: Upload persistent history
+              uses: actions/upload-artifact@v4
+              with:
+                  name: persistent-history-qa
+                  path: reports/persistent-history/
+                  if-no-files-found: error
+                  retention-days: 90

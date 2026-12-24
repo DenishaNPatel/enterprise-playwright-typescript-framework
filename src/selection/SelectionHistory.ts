@@ -1,6 +1,8 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 
+import { HistoryStore } from '../history/HistoryStore';
+
 import type { TestExecutionRecord } from '../reporting/types/ReportTypes';
 import type { HistoricalTestRisk } from './SelectionTypes';
 
@@ -9,13 +11,28 @@ interface ExecutionReportData {
 }
 
 const DEFAULT_HISTORY_DIRECTORY = 'reports/history/runs';
+const DEFAULT_PERSISTENT_HISTORY_DIRECTORY = 'reports/persistent-history';
 const LATEST_REPORT_PATH = 'reports/json/execution-report.json';
 
 export class SelectionHistory {
-    constructor(private readonly reportPath = DEFAULT_HISTORY_DIRECTORY) {}
+    constructor(
+        private readonly reportPath = DEFAULT_HISTORY_DIRECTORY,
+        private readonly persistentHistoryDirectory = DEFAULT_PERSISTENT_HISTORY_DIRECTORY,
+    ) {}
 
     async getHistoricalRisks(): Promise<HistoricalTestRisk[]> {
         try {
+            // Prefer persistent history for the default CI execution path.
+            if (this.reportPath === DEFAULT_HISTORY_DIRECTORY) {
+                const persistentHistory = new HistoryStore(this.persistentHistoryDirectory);
+
+                const entries = await persistentHistory.load();
+
+                if (entries.length > 0) {
+                    return this.calculateRisks(entries.map((entry) => entry.report));
+                }
+            }
+
             const absolutePath = path.resolve(this.reportPath);
             const pathInfo = await this.getPathInfo(absolutePath);
 
@@ -25,6 +42,7 @@ export class SelectionHistory {
                 }
 
                 const reports = await this.readLatestReport();
+
                 return this.calculateRisks(reports);
             }
 
@@ -38,6 +56,7 @@ export class SelectionHistory {
                 }
 
                 const reports = await this.readLatestReport();
+
                 return this.calculateRisks(reports);
             }
 
