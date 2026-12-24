@@ -67,7 +67,8 @@
         "selection:run": "tsx scripts/selection/select-tests.ts --run",
         "selection:api": "tsx scripts/selection/select-tests.ts --scope api --project chromium --run",
         "selection:ui": "tsx scripts/selection/select-tests.ts --scope ui --project chromium --run",
-        "selection:integration": "tsx scripts/selection/select-tests.ts --scope integration --project chromium --run"
+        "selection:integration": "tsx scripts/selection/select-tests.ts --scope integration --project chromium --run",
+        "validate:flakiness": "tsx scripts/flakiness/validate-flakiness.ts"
     },
     "keywords": [],
     "author": "",

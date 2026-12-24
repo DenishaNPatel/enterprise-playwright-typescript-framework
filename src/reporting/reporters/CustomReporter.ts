@@ -21,6 +21,8 @@ import { historicalAnalytics } from '../analytics/HistoricalAnalytics';
 
 import { PublicMetricsWriter } from '../analytics/PublicMetrics';
 
+import { FlakinessHistory } from '../../flakiness/FlakinessHistory';
+
 import type {
     ExecutionReport,
     ExecutionSummary,
@@ -243,6 +245,19 @@ export default class CustomReporter implements Reporter {
         } catch (error) {
             Logger.error('Failed to save execution history', error);
             console.error('[Historical Analytics] Failed to save execution history:', error);
+        }
+
+        // Generate historical test stability and quarantine recommendations.
+        try {
+            const flakinessHistory = new FlakinessHistory();
+
+            const flakinessReportPath = await flakinessHistory.saveReport();
+
+            console.log(`[Flakiness] Stability report saved: ${flakinessReportPath}`);
+        } catch (error) {
+            Logger.error('Failed to generate flakiness report', error);
+
+            console.error('[Flakiness] Failed to generate stability report:', error);
         }
 
         // Log analytics.

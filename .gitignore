@@ -64,3 +64,6 @@ Thumbs.db
 
 # Docker generated artifacts
 docker-output/
+
+# Flakiness reports
+reports/flakiness/
